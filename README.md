@@ -208,6 +208,8 @@ Skills are curated learning resources. See [CLAUDE.md](CLAUDE.md) for contributi
 
 ## Releasing
 
-1. Actions → **Release - prepare** → Run workflow, enter `X.Y.Z`. It bumps every version file (`scripts/bump-version.sh`) and opens a `release-X.Y.Z` PR.
-2. Review and merge the PR. **Release - publish** then creates draft releases `vX.Y.Z` (plugins) and `flowrite-vX.Y.Z` with auto-generated notes.
+Each component (`zio-skills`, `documentation`, `flowrite`) has its own version and its own release. The full rule is in [docs/VERSIONING.md](docs/VERSIONING.md). Check versions with `./show-versions.sh`.
+
+1. Actions → **Release - prepare** → Run workflow, pick the component, enter `X.Y.Z`. It bumps that component's version files (`scripts/bump-version.sh`) and opens a `release-<component>-X.Y.Z` PR.
+2. Review and merge the PR. **Release - publish** then creates the draft release `<component>-vX.Y.Z`, with notes from that component's commits only.
 3. Edit the draft notes if you want, then publish. Publishing creates the tag.

@@ -1,14 +1,40 @@
-#!/bin/bash
+#!/usr/bin/env bash
+# Print the version of every component and fail if one component's files disagree.
+# See docs/VERSIONING.md.
+cd "$(dirname "${BASH_SOURCE[0]}")"
 
-echo "📦 ZIO Skills Versions:"
-echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+status=0
 
-for plugin_json in plugins/*/.claude-plugin/plugin.json; do
-  if [ -f "$plugin_json" ]; then
-    name=$(jq -r '.name' "$plugin_json")
-    version=$(jq -r '.version' "$plugin_json")
-    echo "  $name: $version"
+check() {
+  local component="$1"; shift
+  local versions=()
+  echo "$component"
+  while (( $# )); do
+    local label="$1" value="$2"; shift 2
+    printf '  %-62s %s\n' "$label" "$value"
+    versions+=("$value")
+  done
+  if [ "$(printf '%s\n' "${versions[@]}" | sort -u | wc -l)" -ne 1 ]; then
+    echo "  ✗ MISMATCH in $component"
+    status=1
   fi
-done
+}
 
-echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+mp() { jq -r ".plugins[] | select(.name == \"$1\") | .version" .claude-plugin/marketplace.json; }
+jv() { jq -r '.version' "$1"; }
+
+check zio-skills \
+  plugins/zio-skills/.claude-plugin/plugin.json "$(jv plugins/zio-skills/.claude-plugin/plugin.json)" \
+  ".claude-plugin/marketplace.json (zio-skills)" "$(mp zio-skills)" \
+  .cursor-plugin/plugin.json "$(jv .cursor-plugin/plugin.json)" \
+  gemini-extension.json "$(jv gemini-extension.json)" \
+  package.json "$(jv package.json)"
+
+check documentation \
+  plugins/documentation/.claude-plugin/plugin.json "$(jv plugins/documentation/.claude-plugin/plugin.json)" \
+  ".claude-plugin/marketplace.json (documentation)" "$(mp documentation)"
+
+check flowrite \
+  flowrite/package.json "$(jv flowrite/package.json)"
+
+exit $status
