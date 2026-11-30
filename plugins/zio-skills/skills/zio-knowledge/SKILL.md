@@ -39,6 +39,21 @@ tags: [zio, scala, knowledge, reference, documentation, zio ecosystem]
 
 ---
 
+## Found a Bug?
+
+If a crash or wrong result is not explained by the docs:
+
+1. **Re-check** the docs and try the latest release. If the bug is gone, stop.
+2. **Ask the user** before investigating further. Continue only after a clear yes.
+3. **Search issues** (open and closed) in the library at fault (`zio/zio` for ZIO core): `gh issue list --repo zio/<lib> --state all --search "<exception or method>"`. On a match, offer to add your reproducer there.
+4. **Build a minimal `scala-cli` reproducer** — one file that fails: pin `//> using dep` and `//> using scala`, the platform (JVM by default, or `//> using platform js` / `native`), and note the JDK.
+5. **Draft the issue** from the repo's `.github/ISSUE_TEMPLATE/` bug template or the ZIO org default; otherwise versions, reproducer, expected and observed behaviour (one sentence each). Remove secrets, private data and proprietary code.
+6. **Ask the user** before filing. Run `gh issue create --repo zio/<lib>` only after a clear yes; otherwise hand over the text.
+
+**Security:** a suspected vulnerability never goes into an issue, PR, comment or commit, and never with exploit details. Stop, tell the user, and follow the repo's `SECURITY.md`.
+
+---
+
 ## Quick Reference
 
 **MCP Server (prefer this when connected):** https://mcp.zio.dev/mcp
