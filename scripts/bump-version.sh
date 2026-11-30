@@ -1,11 +1,13 @@
 #!/usr/bin/env bash
-# Set the release version in every file that carries it.
-# Usage: scripts/bump-version.sh X.Y.Z
+# Set the version of ONE component in every file that carries it.
+# Usage: scripts/bump-version.sh <zio-skills|documentation|flowrite> X.Y.Z
+# See docs/VERSIONING.md for the rule.
 set -euo pipefail
 
-version="${1:-}"
-if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-  echo "Usage: $0 X.Y.Z" >&2
+component="${1:-}"
+version="${2:-}"
+if [[ ! "$component" =~ ^(zio-skills|documentation|flowrite)$ ]] || [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+  echo "Usage: $0 <zio-skills|documentation|flowrite> X.Y.Z" >&2
   exit 1
 fi
 
@@ -16,12 +18,26 @@ set_json_version() {
   jq "$filter" "$file" > "$file.tmp" && mv "$file.tmp" "$file"
 }
 
-for f in plugins/*/.claude-plugin/plugin.json gemini-extension.json; do
-  set_json_version "$f" ".version = \"$version\""
-done
-set_json_version .claude-plugin/marketplace.json ".plugins[].version = \"$version\""
+# sed, not jq: jq would reformat one-line arrays such as "keywords".
+set_package_version() {
+  sed -i -E "s/^(  \"version\": )\"[^\"]+\"/\1\"$version\"/" "$1"
+}
 
-# sed, not jq: jq would reformat the one-line keywords array.
-sed -i -E "s/^(  \"version\": )\"[^\"]+\"/\1\"$version\"/" package.json
+case "$component" in
+  zio-skills)
+    set_json_version plugins/zio-skills/.claude-plugin/plugin.json ".version = \"$version\""
+    set_json_version .cursor-plugin/plugin.json ".version = \"$version\""
+    set_json_version gemini-extension.json ".version = \"$version\""
+    set_json_version .claude-plugin/marketplace.json "(.plugins[] | select(.name == \"zio-skills\") | .version) = \"$version\""
+    set_package_version package.json
+    ;;
+  documentation)
+    set_json_version plugins/documentation/.claude-plugin/plugin.json ".version = \"$version\""
+    set_json_version .claude-plugin/marketplace.json "(.plugins[] | select(.name == \"documentation\") | .version) = \"$version\""
+    ;;
+  flowrite)
+    set_package_version flowrite/package.json
+    ;;
+esac
 
-echo "Bumped to $version"
+echo "Bumped $component to $version"
