@@ -1,10 +1,18 @@
 name: Release - prepare
 
-# Run from the Actions tab. Bumps every version file and opens a release PR.
-# Merging that PR triggers release-publish.yml.
+# Run from the Actions tab. Bumps every version file of ONE component and opens a release PR.
+# Merging that PR triggers release-publish.yml. Rule: docs/VERSIONING.md
 on:
   workflow_dispatch:
     inputs:
+      component:
+        description: "Component to release"
+        type: choice
+        required: true
+        options:
+          - zio-skills
+          - documentation
+          - flowrite
       version:
         description: "Release version, X.Y.Z (no leading v)"
         required: true
@@ -16,6 +24,9 @@ permissions:
 jobs:
   prepare:
     runs-on: ubuntu-latest
+    env:
+      COMPONENT: ${{ inputs.component }}
+      VERSION: ${{ inputs.version }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -23,24 +34,26 @@ jobs:
 
       - name: Validate version
         run: |
-          [[ "${{ inputs.version }}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Version must be X.Y.Z"; exit 1; }
-          if git ls-remote --exit-code --tags origin "refs/tags/v${{ inputs.version }}" >/dev/null; then
-            echo "Tag v${{ inputs.version }} already exists"; exit 1
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Version must be X.Y.Z"; exit 1; }
+          if git ls-remote --exit-code --tags origin "refs/tags/${COMPONENT}-v${VERSION}" >/dev/null; then
+            echo "Tag ${COMPONENT}-v${VERSION} already exists"; exit 1
           fi
 
       - name: Bump versions
-        run: scripts/bump-version.sh "${{ inputs.version }}"
+        run: |
+          scripts/bump-version.sh "$COMPONENT" "$VERSION"
+          ./show-versions.sh
 
       - name: Open release PR
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          branch="release-${{ inputs.version }}"
+          branch="release-${COMPONENT}-${VERSION}"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -b "$branch"
-          git commit -am "chore: release ${{ inputs.version }}"
+          git commit -am "chore: release ${COMPONENT} ${VERSION}"
           git push origin "$branch"
           gh pr create --base main --head "$branch" \
-            --title "chore: release ${{ inputs.version }}" \
-            --body "Bumps plugins, marketplace, gemini extension and package.json to ${{ inputs.version }}. Merging tags \`v${{ inputs.version }}\` and \`flowrite-v${{ inputs.version }}\` and publishes draft releases."
+            --title "chore: release ${COMPONENT} ${VERSION}" \
+            --body "Bumps the version files of \`${COMPONENT}\` to ${VERSION} (see docs/VERSIONING.md). Merging creates a draft release \`${COMPONENT}-v${VERSION}\`; publishing that draft creates the tag."

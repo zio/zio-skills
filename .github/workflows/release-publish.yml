@@ -1,6 +1,8 @@
 name: Release - publish
 
-# Fires when a release-X.Y.Z PR (opened by release-prepare.yml) is merged.
+# Fires when a release-<component>-X.Y.Z PR (opened by release-prepare.yml) is merged.
+# Creates ONE draft release <component>-vX.Y.Z. Publishing the draft creates the tag.
+# Rule: docs/VERSIONING.md
 on:
   pull_request:
     types: [closed]
@@ -19,24 +21,41 @@ jobs:
           ref: ${{ github.event.pull_request.merge_commit_sha }}
           fetch-depth: 0
 
-      - name: Tag and create draft releases
+      - name: Create draft release
         env:
           GH_TOKEN: ${{ github.token }}
           BRANCH: ${{ github.event.pull_request.head.ref }}
         run: |
-          version="${BRANCH#release-}"
+          rest="${BRANCH#release-}"
+          component="${rest%-*}"
+          version="${rest##*-}"
           [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Bad branch: $BRANCH"; exit 1; }
+
+          case "$component" in
+            zio-skills)    paths=(plugins/zio-skills .cursor-plugin gemini-extension.json package.json) ;;
+            documentation) paths=(plugins/documentation) ;;
+            flowrite)      paths=(flowrite) ;;
+            *) echo "Unknown component: $component"; exit 1 ;;
+          esac
+
+          case "$component" in
+            zio-skills)    main_file=plugins/zio-skills/.claude-plugin/plugin.json ;;
+            documentation) main_file=plugins/documentation/.claude-plugin/plugin.json ;;
+            flowrite)      main_file=flowrite/package.json ;;
+          esac
+
+          # The merged commit must show the release version, and all files of every component must agree.
+          [ "$(jq -r .version "$main_file")" = "$version" ] || { echo "$main_file does not show $version"; exit 1; }
+          ./show-versions.sh >/dev/null || { echo "Version files disagree"; exit 1; }
+
           sha=$(git rev-parse HEAD)
+          tag="${component}-v${version}"
+          prev=$(git tag --list "${component}-v*" --sort=-v:refname | head -1)
 
-          prev_plugins=$(git tag --list 'v*' --sort=-v:refname | head -1)
-          prev_flowrite=$(git tag --list 'flowrite-v*' --sort=-v:refname | head -1)
+          range="${prev:+$prev..}HEAD"
+          {
+            echo "## Changes to ${component}"
+            git log --no-merges --pretty='- %s (%h)' "$range" -- "${paths[@]}"
+          } > notes.md
 
-          release() {
-            local tag="$1" title="$2" prev="$3"
-            args=(--target "$sha" --title "$title" --generate-notes --draft)
-            [ -n "$prev" ] && args+=(--notes-start-tag "$prev")
-            gh release create "$tag" "${args[@]}"
-          }
-
-          release "v$version" "ZIO Skills v$version" "$prev_plugins"
-          release "flowrite-v$version" "flowrite v$version" "$prev_flowrite"
+          gh release create "$tag" --target "$sha" --title "${component} v${version}" --notes-file notes.md --draft
