@@ -41,19 +41,16 @@ tags: [zio, scala, knowledge, reference, documentation, zio ecosystem]
 
 ## Found a Bug?
 
-If the library behaves differently from its documentation, or you hit a crash or wrong result the docs do not explain:
+If a crash or wrong result is not explained by the docs:
 
-1. **Re-check** the docs page and try the latest release. If the bug is gone, stop.
-2. **Ask the user** whether to investigate further and produce a reproducer for an issue. Continue only after a clear yes.
-3. **Search issues** (open and closed) in the `zio/<lib>` repository of the library at fault (https://github.com/zio/zio for ZIO core): `gh issue list --repo zio/<lib> --state all --search "<exception or method name>"`. If one matches, offer to add your reproducer there instead of opening a new issue.
-4. **Build a minimal `scala-cli` reproducer** — one file, nothing but what shows the bug:
-   - pin the exact library version (`//> using dep`) and Scala version (`//> using scala`);
-   - pin the platform: JVM (default), Scala.js or Scala Native (`//> using platform js` / `native`), and note the JDK version;
-   - run it and confirm it fails the same way; keep the observed output.
-5. **Draft the issue** from the repository's `.github/ISSUE_TEMPLATE/` bug template, or the ZIO org default template. Without a template, give: versions, reproducer, expected behaviour (one sentence), observed behaviour (one sentence). Remove secrets, tokens, private data, internal host names and proprietary code.
-6. **Ask the user** whether to file it. Run `gh issue create --repo zio/<lib>` only after a clear yes; otherwise hand over the draft text.
+1. **Re-check** the docs and try the latest release. If the bug is gone, stop.
+2. **Ask the user** before investigating further. Continue only after a clear yes.
+3. **Search issues** (open and closed) in the library at fault (`zio/zio` for ZIO core): `gh issue list --repo zio/<lib> --state all --search "<exception or method>"`. On a match, offer to add your reproducer there.
+4. **Build a minimal `scala-cli` reproducer** — one file that fails: pin `//> using dep` and `//> using scala`, the platform (JVM by default, or `//> using platform js` / `native`), and note the JDK.
+5. **Draft the issue** from the repo's `.github/ISSUE_TEMPLATE/` bug template or the ZIO org default; otherwise versions, reproducer, expected and observed behaviour (one sentence each). Remove secrets, private data and proprietary code.
+6. **Ask the user** before filing. Run `gh issue create --repo zio/<lib>` only after a clear yes; otherwise hand over the text.
 
-**Security:** a suspected vulnerability never goes into an issue, PR, comment or commit, and never with exploit details. Stop, tell the user, and point to the repository's `SECURITY.md` for the private reporting channel.
+**Security:** a suspected vulnerability never goes into an issue, PR, comment or commit, and never with exploit details. Stop, tell the user, and follow the repo's `SECURITY.md`.
 
 ---
 
