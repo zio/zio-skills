@@ -8,7 +8,7 @@ any of them, so both a module narrative and per-type coverage are the point.
 ## What a good module reference is
 - Documents a MODULE: several related types, plus the story of how they compose.
 - Opens with a concise definition (no heading) naming the core types + a structural signature block.
-- Its centerpiece is a **"How They Work Together"** section: workflow / data flow + an ASCII diagram.
+- Its centerpiece is a **"How They Work Together"** section: workflow / data flow + a diagram (a light + dark SVG pair; see the `diagram` skill).
 - Is either **flat** (one page, types documented inline) or **hierarchical** (index + per-type subpages).
 - Grounds every type, signature, and relationship in real source — never an invented API or link.
 

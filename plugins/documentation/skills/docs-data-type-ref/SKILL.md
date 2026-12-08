@@ -321,7 +321,7 @@ the same diagram here.
 ### Writing Rules
 
 - Document every public method on the type and its companion object.
-- Use ASCII art for type hierarchies and data structures.
+- Use a diagram for type hierarchies and data structures (an SVG pair; see `docs-diagram`).
 - Link to related docs using relative paths: `[TypeName](./type-name.md)`.
 
 ## Step 4: Verify Documentation Compliance

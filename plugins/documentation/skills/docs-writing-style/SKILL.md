@@ -53,7 +53,7 @@ This checks Rules 2, 3, 4, 7, 8, 10, 11, 12, 13, 15, 16, 18, 21, 22, 23, and 25 
 3. **No padding/filler**: No filler phrases like "as we can see" or "it's worth noting that". Just state the fact. Exception: tutorial warmth ("Welcome!", "Let's", "That's it!", "notice that") is required tone, not filler.
 4. **Bullet capitalization**: When a bullet point is a full sentence, start it with a capital letter.
 5. **No manual line breaks in prose**: Do not hard-wrap paragraph text at a fixed column. Write each paragraph as one continuous line.
-6. **ASCII art usage**: Use it for diagrams showing data flow, type relationships, or architecture. Readers find these very helpful for understanding how pieces fit together.
+6. **Diagrams**: Use one for data flow, type relationships, or architecture. Readers find these very helpful for understanding how pieces fit together. Draw a light + dark SVG pair, ASCII only when asked for (see `docs-diagram`).
 7. **Link to related docs**: Link a sibling type's first mention in prose, not only in a trailing "See
    also" list. Use relative paths with the full filename including the `.md` extension, never a bare
    directory name: ✅ `[Endpoint](./reference/endpoint/index.md)`, ❌ `[Endpoint](./reference/endpoint)`.

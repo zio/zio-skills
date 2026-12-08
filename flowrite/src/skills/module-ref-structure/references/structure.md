@@ -78,7 +78,7 @@ blurb + link per sub-domain. Otherwise keep subpages flat under `<module-kebab>/
 **Sub-domain index page.** Frontmatter `id: index`, `title`. Structure: bare definition that also
 introduces the entry-point object (no `## <object>` heading) — lead with WHAT this area gives the
 reader and WHY they'd reach for it, deferring mechanics to the capability sections → a `## <capability>` section per
-behavior of the object → `## How They Work Together` (ASCII diagram + `**Type Relationships:**`
+behavior of the object → `## How They Work Together` (diagram + `**Type Relationships:**`
 bullets) → `## Usage` (**problem-first**: name the core job — "track a request through your app" —
 then ONE `scala mdoc:compile-only` recipe solving it end-to-end via the entry-point object + core
 types) → `## Type Pages` (roster: `- **[Type](./type.md)** — role`). No `## Installation` (module index has it).
@@ -142,7 +142,8 @@ when relevant.
      or its `##` section (flat).
 5. How They Work Together (required — THE CENTERPIECE, never skip)
    - The typical workflow / data flow as numbered steps.
-   - An ASCII diagram of the type relationships and interactions.
+   - A diagram of the type relationships and interactions: a light + dark SVG pair, ASCII only when
+     asked for (see the `diagram` skill).
    - How each type uses / depends on / composes with the others.
 6. Common Patterns (required when the module has named patterns)
    - Named, module-specific patterns: decision trees for choosing between variants,
@@ -189,12 +190,13 @@ in each section, note how the type relates to the other types in the module.
 
 - The opening definition has NO heading — it is the natural opening prose after the frontmatter.
 - The "How They Work Together" section is mandatory and is the reason a module reference exists —
-  never omit it; ground its data flow and ASCII diagram in the real relationships from research.
+  never omit it; ground its data flow and diagram in the real relationships from research.
 - Between any two code blocks put an explanatory paragraph — never leave two fenced blocks adjacent.
 - Open every section with prose, never a code block: lead a signature block with a sentence
   introducing it, then follow it with explanatory prose before its example (prose → signature →
   prose → example).
-- Use ASCII art for type relationships. Link related docs with relative paths
+- Use a diagram for type relationships (an SVG pair; see the `diagram` skill). Link related docs
+  with relative paths
   (`[TypeName](./type-name.md)`, or `[TypeName](./<module>/<type>.md)` across pages).
 - Ground every signature, example, and relationship in the real source — never invent an API surface
   or a relationship the code does not have.
