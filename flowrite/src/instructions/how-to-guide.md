@@ -77,7 +77,7 @@ follow steps that no longer fit.
    A guide's claims carry further than a reference page's: a reader follows these steps into their own
    codebase, so a method that does not exist costs them the whole afternoon.
 8. **Integrate.** Delegate to the `docs_integrator` subagent with the `task` tool. Name the guide
-   path and the **Guides** category (not Reference). Ask it to link out to the reference pages for
+   path and the **How-to Guides** category (not Reference). Ask it to link out to the reference pages for
    the types the guide uses **that already exist** — check first, and say which they are. A how-to
    run writes a how-to: never ask for a reference page to be created, and never accept a stub
    written to make a link resolve.
