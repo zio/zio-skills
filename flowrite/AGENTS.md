@@ -40,12 +40,10 @@ briefly forked into a differently-named, un-cross-referenced copy) and cost a de
    flowrite's new content is wrong), does the output look structurally sane, and — the one case that
    still needs a human decision — does a *new* flowrite skill or subagent need a *new* manifest entry
    (the generator only emits what's already listed; it won't notice a new source file on its own).
-   Three cases are a standing exception, not because their flowrite counterpart might be wrong, but
+   Two cases are a standing exception, not because their flowrite counterpart might be wrong, but
    because there is no flowrite counterpart to promote from at all:
    - `docs-organize-types` vs. flowrite's `organize-reference-docs` (→ `docs-organize-reference-docs`)
      — differently scoped tools that coexist on purpose, not a fork to reconcile.
-   - `docs-examples` vs. `docs-companion-examples`/`docs-examples-builder` — a mechanical procedure
-     skill vs. a delegation wrapper around the matching flowrite subagent; both stay.
    - `docs-integrate` — a pre-existing plugin skill with **no** flowrite skill or subagent-name match
      at all (`docs_integrator` is a subagent, not a skill). Out of scope for mechanical generation
      entirely; don't merge or delete it on the assumption it's a stale fork of something in flowrite.
@@ -54,10 +52,16 @@ briefly forked into a differently-named, un-cross-referenced copy) and cost a de
    `src/skills/research/SKILL.md`, mounted into the `researcher` subagent via `useSkill` and declared
    in `docs-researcher`'s `AGENT_MANIFEST` entry (`skills: 'docs-research'`) the same way `docs-drafter`
    declares its mounted skills. Its plugin body is still hand-mirrored rather than generator-produced
-   — like `mdoc-conventions`/`diagram`/`markdown-table`/`writing-style`, it is a mounted
+   — like `mdoc-conventions`/`diagram`/`examples`/`markdown-table`/`writing-style`, it is a mounted
    "expertise" skill, not an instruction-driven `MANIFEST`-generated one, so edit both copies together
    and keep them byte-identical below the frontmatter. `diagram` also has a `references/` folder;
    keep it identical too (`diff -r` the two folders).
+
+   `docs-examples` is no longer an exception either: its body is flowrite's `src/skills/examples/SKILL.md`,
+   mounted into the `examples_builder` subagent and declared in `docs-examples-builder`'s `AGENT_MANIFEST`
+   entry (`skills: 'docs-examples'`). `docs-companion-examples` and flowrite's `companion-examples` stay
+   separate texts: each tells its own writer how to delegate (`Task` and `docs-examples-builder` in the
+   plugin, `task` and `examples_builder` in flowrite).
 4. **Naming convention.** A flowrite skill named `X` maps to plugin skill `docs-X` under
    `plugins/documentation/skills/`. A flowrite subagent named `X` maps to plugin agent `docs-X` (or its
    already-`docs-`-prefixed name, e.g. `docs-integrator`) under `plugins/documentation/agents/`. If you
