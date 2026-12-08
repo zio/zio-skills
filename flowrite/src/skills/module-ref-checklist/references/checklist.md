@@ -11,7 +11,8 @@ not attempt to re-count members here.
   purpose, and lists the core types as inline code.
 - The opening includes a plain ```scala structural block (no bodies) showing the shape of the main types.
 - A **"How They Work Together"** section is present — this is the centerpiece. It shows the typical
-  workflow / data flow (numbered steps) AND an ASCII diagram of the type relationships. A module
+  workflow / data flow (numbered steps) AND a diagram of the type relationships (a light + dark SVG
+  pair, ASCII only when asked for; see the `diagram` skill). A module
   reference missing this section FAILS.
 - Motivation, where present, gives a reason the reader shares — the problem the module solves for them.
   Fail it when the page explains the repo's own work instead: fixtures, test coverage, tooling, the

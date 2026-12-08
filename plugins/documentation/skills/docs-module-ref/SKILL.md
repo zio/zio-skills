@@ -185,7 +185,7 @@ table. Full artifact list only in `index.md#modules` (`docs-integrate`, "The pub
 A module reference missing this section is incomplete, full stop.
 
 - The typical workflow / data flow as numbered steps.
-- An ASCII diagram of type relationships and interactions, grounded in real relationships from research — never invented.
+- A diagram of type relationships and interactions, grounded in real relationships from research — never invented. Draw a light + dark SVG pair, ASCII only when asked for (see `docs-diagram`).
 - How each type uses / depends on / composes with the others.
 
 **Example for Resource Management:**
@@ -280,7 +280,7 @@ map — a blurb plus a link per sub-domain. See Step 5 for the sub-domain index 
 - Open every section with prose, never a code block — lead a signature block with a sentence
   introducing it, then explanatory prose before its example: prose → signature → prose → example.
 - Between any two code blocks, an explanatory paragraph — never leave two fenced blocks adjacent.
-- Use ASCII art for type relationships. Link related docs with relative paths.
+- Use a diagram for type relationships (an SVG pair; see `docs-diagram`). Link related docs with relative paths.
 - Ground every signature, example, and relationship in the real source — never invent an API surface
   or a relationship the code doesn't actually have.
 
@@ -397,7 +397,7 @@ delegation — apply `docs-writing-style` directly), following this structure:
    Logging` covering both families in one place ❌ silently listing 2 of 12 variants. Introduce each
    member's signature INSIDE the capability subsection that covers it — a small declarations-only
    ```scala block right before the example — rather than one monolithic interface block up front.
-3. **`## How They Work Together`** — ASCII diagram plus a **Type Relationships:** bullet list.
+3. **`## How They Work Together`** — a diagram (SVG pair, see `docs-diagram`) plus a **Type Relationships:** bullet list.
 4. **`## Usage`** — problem-first: name the core job ("track a request through your app"), then ONE
    `mdoc:compile-only` recipe solving it end-to-end via the entry-point object plus the core types.
 5. **`## Type Pages`** — the roster: `- **[Type](./type.md)** — role`, grouped by domain concern (see
@@ -568,7 +568,7 @@ Task(
 ## Module Narrative
 - Opening definition immediately after frontmatter, NO heading, states purpose, lists core types as inline code.
 - Includes a plain scala structural block (no bodies) showing the shape of the main types.
-- "How They Work Together" is present — numbered workflow steps AND an ASCII diagram. Missing this FAILS the page.
+- "How They Work Together" is present — numbered workflow steps AND a diagram (SVG pair unless ASCII was asked for). Missing this FAILS the page.
 - Motivation, where present, gives a reason the reader shares, not a reason about the repo's own work.
 - Common Patterns documented when the module has named patterns, with realistic cross-type examples.
 - Integration Points explain internal and cross-module relationships with working relative-path links.

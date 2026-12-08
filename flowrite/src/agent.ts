@@ -73,7 +73,7 @@ import moduleSubpages from './skills/module-subpages/SKILL.md';
 // The root agent hand-writes the sub-domain index pages of a hierarchical module (see module-subpages),
 // and those carry the mandatory "How They Work Together" diagram and a type roster — so it needs the
 // drawing and tabulating methods itself, not only through the drafter.
-import asciiDiagram from './skills/ascii-diagram/SKILL.md';
+import diagram from './skills/diagram/SKILL.md';
 import markdownTable from './skills/markdown-table/SKILL.md';
 
 // `review_page` and `fact_check_page` — the last two `harness: true` phase tools — are gone too now.
@@ -157,7 +157,7 @@ export const KINDS = {
       moduleRefChecklist,
       moduleSubpages,
       companionExamples,
-      asciiDiagram,
+      diagram,
       markdownTable,
     ],
     tools: [] as ToolDefinition[],

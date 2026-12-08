@@ -107,5 +107,5 @@ When writing the page from this template:
 - A `###` with one `####` restating it → inline the child (or give the parent ≥2 subsections).
 - **Between any two code blocks put an explanatory paragraph** — never leave two fenced blocks adjacent.
 - Note performance characteristics inline when relevant (O(1), O(n)).
-- Use ASCII art for type hierarchies. Link related docs with relative paths `[TypeName](./type-name.md)`.
+- Use a diagram for type hierarchies (an SVG pair; see the `diagram` skill). Link related docs with relative paths `[TypeName](./type-name.md)`.
 - Ground every signature and example in the real source — never invent an API surface.
