@@ -1,6 +1,6 @@
 ---
 name: diagram
-description: How to find where a ZIO docs page needs a diagram, propose options, design it with the user, and build it as a light + dark SVG pair or an aligned ASCII diagram, with every statement checked against the source. Use when a page needs a picture (a module reference's "How They Work Together" section, a fiber timeline, a state machine, a "which one do I need?" fan-out), when an existing diagram may be wrong, or when asked to audit docs for diagram opportunities.
+description: How to find where a ZIO docs page needs a diagram, propose options, design it with the user, and build it as a light + dark SVG pair (an aligned ASCII diagram only when asked for), with every statement checked against the source. Use when a page needs a picture (a module reference's "How They Work Together" section, a fiber timeline, a state machine, a "which one do I need?" fan-out), when an existing diagram may be wrong, or when asked to audit docs for diagram opportunities.
 ---
 
 # Diagrams for ZIO docs
@@ -11,8 +11,11 @@ finding those places, choosing the kind of picture, keeping it small and true, a
 
 **Who is present decides which steps run.** Steps marked *(with a user)* need a person to choose:
 skip them in an unattended run (an automated writer with no one to ask). An unattended run draws only
-what its task asks for, applies the shape and truth rules, prefers ASCII unless the task asks for an
-SVG pair, and lists in its result every statement it could not confirm.
+what its task asks for, applies the shape and truth rules, and lists in its result every statement it
+could not confirm.
+
+**SVG by default.** Build a light + dark SVG pair. Draw ASCII only when the user or the task asks for
+ASCII by name, even on a page whose other diagrams are ASCII.
 
 ## 1. Find the places that need a picture
 
@@ -23,7 +26,8 @@ Read the whole page, then mark each comprehension bottleneck:
 - a choice between several types with no guide to picking one;
 - an existing diagram (ASCII, image or JSX widget) that is wrong. Check old pictures against the
   source like any other claim: merged docs had ASCII that put an htmx step in the wrong order, and a
-  React widget that showed `isBroken = true` during `reset`, which the source never does.
+  React widget that showed `isBroken = true` during `reset`, which the source never does. Propose an
+  SVG pair to replace it.
 
 Then, for each candidate: check it against the live page (an audit can be out of date), check its
 claims against the source before you propose it (audits were wrong about which examples a page had,
@@ -122,9 +126,9 @@ Mermaid only where the site enables it (zio.dev does; ziohttp.com and zioblocks.
 the user asks for it, and never for a fiber timeline. A Mermaid sketch is fine as a draft in a
 proposal.
 
-**ASCII** (a page that has ASCII diagrams already, or an unattended run): generate it, never
-hand-draw. Hand-drawn ASCII art is misaligned by a column or two almost every time, and a reviewer
-does not spot it by reading.
+**ASCII** (only when the user or the task asks for ASCII): generate it, never hand-draw. Hand-drawn
+ASCII art is misaligned by a column or two almost every time, and a reviewer does not spot it by
+reading.
 
 1. Write a small Python script that builds the diagram from data, with a fixed inner width `W` and
    helpers that pad every line to it.
@@ -178,6 +182,7 @@ what you checked and how.
 ## Checklist
 
 - [ ] The picture answers one reader question that the prose answers badly; a table or prose would not do
+- [ ] An SVG pair, unless ASCII was asked for
 - [ ] One scenario; 4-6 boxes (8 at most); at most 3 one-line footnotes; no title in the image
 - [ ] Every label, arrow and footnote traced to a source line or a probe; unconfirmed ones marked or cut
 - [ ] Colour is never the only cue; light and dark both rendered and looked at

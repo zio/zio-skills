@@ -146,7 +146,7 @@ Authoring helpers:
 - **`docs-integrate`** — Wire a new doc page into Docusaurus navigation
 - **`docs-organize-types`** — Group types into logical sidebar categories
 - **`docs-sidebar-structure`** — Restructure or reorder a project's whole sidebar in the ZIO section order
-- **`docs-diagram`** — Find where a page needs a diagram, propose options, and build it as a light + dark SVG pair or aligned ASCII, every statement checked against the source
+- **`docs-diagram`** — Find where a page needs a diagram, propose options, and build it as a light + dark SVG pair (ASCII only on request), every statement checked against the source
 
 Quality checks:
 - **`docs-writing-style-judgment`** — Judgment-based prose rules requiring language understanding (Rules J-1 to J-9)
