@@ -69,8 +69,9 @@ twice the maintainer chose 4 boxes over a recommended 6.
   (`ReentrantLock.make(fairness = true)`).
 - **Never colour alone.** Pair each colour with a second cue: waiting is amber *and* dashed *and*
   labelled "waits"; broken is red *and* a dashed border *and* the word "broken".
-- **A series looks like one set.** Diagrams on related pages share one vocabulary: the same colour,
-  line style and shape always mean the same thing.
+- **A colour means its role, everywhere.** Diagrams on related pages share one vocabulary: amber is
+  "waiting", red is "broken", and so on. Never borrow a role colour to tell two panels apart (amber
+  on fibers that are running is a lie the checks cannot catch); let the panel headers do that.
 
 ## 4. Check every statement
 
@@ -81,6 +82,8 @@ its output out of the docs repo; quote the output in the PR.
 
 - Draw only what you confirmed. Mark anything taken from Scaladoc alone, or that one run cannot prove
   (random choice, ordering), and word it carefully or leave it out.
+- A sentence that names several methods is a claim about each one: check each. "A second `succeed`,
+  `fail` or `complete` changes nothing" is false, because a second `complete` still runs its effect.
 - No invented precision: no timings, sizes or counts the source does not give.
 - Where the docs and the source disagree, change the page text in the same PR only where it
   contradicts the diagram. List every other disagreement (page, line, what it says, what the source
@@ -93,21 +96,27 @@ its output out of the docs repo; quote the output in the PR.
 
 1. **Round 1: two distinct, simple options**, recommendation first, each with the question it
    answers, the kind, where on the page it goes, and the caption. Offer more only if asked.
-2. **Show them on a private design canvas**, one canvas per diagram, light and dark side by side.
-   With the claude-artifacts tools: call `guide` with intent `design` and follow its answer to create
-   the canvas. Each new round updates the **same** canvas (same URL), so the history stays in one
+2. **Show them on a private design canvas**, one canvas per diagram. Draw both options as SVG pairs
+   first (section 6), then, with the claude-artifacts tools: call `guide` with intent `design` and
+   follow its answer to create the canvas; upload the SVGs as assets and give each option its own
+   artboard: light and dark side by side, with the question, kind, placement and caption written
+   above. The pictures follow the docs site's style, so no design system is needed. Each new round
+   updates the **same** canvas (same URL), marking the option picked, so the history stays in one
    place.
-3. **The user picks.** Only then build the SVG pair and edit the page.
+3. **The user picks**, or picks none: "no diagram" ends the work. Only after a pick, finish the SVG
+   pair and edit the page.
 
 ## 6. Build
 
 **SVG pair** (zio.dev, ziohttp.com, zioblocks.com): generate both files from one script, never by
 hand, so the two themes cannot drift apart. Start from `references/svg_pair.py`: copy it to a scratch
-folder, replace `example()`, keep the helpers and the checks, and pick the site profile (`zio`,
-`zio-http` or `zio-blocks`). Name the files `<name>-light.svg` and `<name>-dark.svg`, with `<name>`
-saying what the picture shows (`mvar-states`). Embed them the way the target site does:
-`references/site-formats.md` has the paths, the snippet and the CSS for each site. Write the alt text
-as full sentences that tell the whole picture, footnotes included; use the same text in `<desc>`.
+folder, replace the example in its `DIAGRAMS` table with your diagrams (both options in round 1),
+keep the helpers (cards, arrows, timeline lanes, footnotes) and the checks, and run it with the site
+profile: `python3 svg_pair.py <out-dir> <zio|zio-http|zio-blocks>`. Each `<name>` says what the
+picture shows (`mvar-states`) and gives `<name>-light.svg` and `<name>-dark.svg`. Embed them the way
+the target site does: `references/site-formats.md` has the paths, the snippet and the CSS for each
+site. Write the alt text as full sentences that tell the whole picture, footnotes included; it is the
+`<desc>` in the `DIAGRAMS` table, so copy it from there.
 
 Mermaid only where the site enables it (zio.dev does; ziohttp.com and zioblocks.com do not), only if
 the user asks for it, and never for a fiber timeline. A Mermaid sketch is fine as a draft in a

@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 """Draw one docs diagram as a light + dark SVG pair, then check both files.
 
-Copy this file to a scratch folder (never into the docs repo), replace `example()` with your
-diagram, keep the helpers. Both themes come from the same function, so their geometry cannot drift.
+Copy this file to a scratch folder (never into the docs repo), replace the example in DIAGRAMS
+with your diagrams (round 1 needs two options: register both), keep the helpers. Both themes come
+from the same function, so their geometry cannot drift.
 
-    python3 svg_pair.py <out-dir> <name> [zio|zio-http|zio-blocks]
+    python3 svg_pair.py <out-dir> <zio|zio-http|zio-blocks> [name ...]
 
-writes <out-dir>/<name>-light.svg and <name>-dark.svg and prints one CHECK line per file.
+writes <out-dir>/<name>-light.svg and <name>-dark.svg for each name (default: all), prints one
+CHECK line per file, and exits non-zero if any check fails. The desc of each diagram is also the
+page's alt text: copy it from here, so the two never differ.
 
 Palette: the "colour by role" values of the newest merged zio.dev diagrams (stream-buffer,
 mvar-states, cyclicbarrier-*), with each site's neutral colours from its merged diagrams and
@@ -114,6 +117,18 @@ def arrow(points, color, dashed=False):
             f'<path d="M{x2:.1f} {y2:.1f} L{bx + nx:.1f} {by + ny:.1f} L{bx - nx:.1f} {by - ny:.1f} Z" fill="{color}"/>')
 
 
+def lane(P, x1, x2, y, waiting=False):
+    """One fiber's lane in a timeline: solid blue while it runs, dashed amber while it waits."""
+    c = P["amber"] if waiting else P["blue"]
+    dash = ' stroke-dasharray="6 6"' if waiting else ""
+    return (f'<line x1="{x1}" y1="{y}" x2="{x2}" y2="{y}" stroke="{c}" stroke-width="2.5" '
+            f'stroke-linecap="round"{dash}/>')
+
+
+def time_axis(P, x1, x2, y):
+    return arrow([(x1, y), (x2, y)], P["arrow"]) + text(x2, y + 18, "time", P["muted"], size=12.5, anchor="end")
+
+
 def footnotes(P, y, notes):
     """Up to three one-line notes under the picture: edge cases go here, not into branches."""
     assert len(notes) <= 3, "at most 3 footnotes"
@@ -132,16 +147,10 @@ def svg(P, width, height, title, desc, body):
             f'<g font-family="{SANS}" font-size="14" fill="{P["text"]}">\n{body}\n</g>\n</svg>\n')
 
 
-# ------------------------------------------------------------------ the diagram: replace this
-
-TITLE = "A Promise is either not completed or completed, and it is completed only once"
-# The <desc> and the page's alt text say the same thing, in full sentences.
-DESC = ("A Promise starts not completed: await waits. succeed or fail completes it, and every fiber "
-        "waiting in await goes on. A completed Promise stays completed: await returns at once. "
-        "A second succeed or fail returns false and changes nothing. poll never waits.")
+# ------------------------------------------------------------------ the diagrams: replace these
 
 
-def example(P):
+def promise_states(P):
     """A 2-state machine: 2 boxes, 1 arrow, 3 footnotes. Returns (width, height, body)."""
     w = 760
     body = ""
@@ -155,10 +164,23 @@ def example(P):
     body += text(380, 66, "`succeed` / `fail`", P["text"], size=13, anchor="middle")
     body += footnotes(P, 160, [
         "Every fiber waiting in `await` goes on when the Promise completes.",
-        "A second `succeed` or `fail` returns `false` and changes nothing.",
+        "A second `succeed` or `fail` returns `false`, and the Promise keeps its first value.",
         "`poll` never waits: it returns `None` while the Promise is not completed.",
     ])
     return w, 160 + 22 * 2 + 20, body
+
+
+# name -> (function, <title>: one line, <desc>: full sentences, also the page's alt text)
+DIAGRAMS = {
+    "promise-states": (
+        promise_states,
+        "A Promise is either not completed or completed, and it is completed only once",
+        "A Promise starts not completed: await waits. succeed or fail completes it, and every fiber "
+        "waiting in await goes on; await on a completed Promise returns at once. A second succeed or "
+        "fail returns false, and the Promise keeps its first value. poll never waits: it returns None "
+        "while the Promise is not completed.",
+    ),
+}
 
 
 # ------------------------------------------------------------------ checks: keep these
@@ -194,18 +216,21 @@ def check(path):
 
 def main():
     global SITE
-    out, name = sys.argv[1], sys.argv[2]
-    SITE = SITES[sys.argv[3] if len(sys.argv) > 3 else "zio"]
-    if not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", name):
-        sys.exit("name: lowercase words joined by hyphens, e.g. promise-states")
+    if len(sys.argv) < 3 or sys.argv[2] not in SITES:
+        sys.exit("usage: svg_pair.py <out-dir> <zio|zio-http|zio-blocks> [name ...]")
+    out, SITE = sys.argv[1], SITES[sys.argv[2]]
     os.makedirs(out, exist_ok=True)
     ok = True
-    for P in ({**LIGHT, **SITE["light"]}, {**DARK, **SITE["dark"]}):
-        w, h, body = example(P)
-        path = os.path.join(out, f"{name}-{P['name']}.svg")
-        with open(path, "w") as f:
-            f.write(svg(P, w, int(h), TITLE, DESC, body))
-        ok &= check(path)
+    for name in sys.argv[3:] or list(DIAGRAMS):
+        if not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", name):
+            sys.exit(f"{name}: use lowercase words joined by hyphens, e.g. promise-states")
+        fn, title, desc = DIAGRAMS[name]
+        for P in ({**LIGHT, **SITE["light"]}, {**DARK, **SITE["dark"]}):
+            w, h, body = fn(P)
+            path = os.path.join(out, f"{name}-{P['name']}.svg")
+            with open(path, "w") as f:
+                f.write(svg(P, w, int(h), title, desc, body))
+            ok &= check(path)
     sys.exit(0 if ok else 1)
 
 
