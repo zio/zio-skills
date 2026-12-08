@@ -1,6 +1,8 @@
 # Section-Type-Specific Patterns
 
-Templates for writing each canonical section type used by `docs-add-missing-section`. Load this file in **Step 4** when you've identified which section type you need to write — each pattern below specifies the structural rules and the minimal code-block template.
+Templates for writing each canonical section type used by `docs-add-missing-section`. Load this file once
+you've identified which section type you need to write — each pattern below specifies the structural
+rules and the minimal code-block template.
 
 ---
 
@@ -61,6 +63,17 @@ After the table, add one example demonstrating usage of a few predefined instanc
 
 ---
 
+## When to Use Section Pattern
+
+1. Add only when the page documents an operator with a genuine close alternative documented
+   elsewhere in the section, and neither page's opening prose already contrasts them — most pages
+   get nothing (see the skill's "When to stop without writing anything").
+2. Same "Use X when… / Use Y instead when…" pairing as the Comparison pattern above, without the
+   dimensions table: 2–4 sentences, cross-linked to the alternative's page.
+3. No code example — this is orientation between operators, not a comparison of whole types.
+
+---
+
 ## Advanced Usage Section Pattern
 
 Create 2–4 `###` subsections, each with:
@@ -88,7 +101,7 @@ Create 2–4 `###` subsections, each with:
 
 ## Cross-Pattern Rules
 
-- Every code block must respect `docs-mdoc-conventions` — pick the right modifier (`mdoc`, `mdoc:silent`, `mdoc:compile-only`, `mdoc:reset`) based on whether the block needs scope sharing or output rendering.
+- Every code block must respect the `docs-mdoc-conventions` skill — pick the right modifier (`mdoc`, `mdoc:silent`, `mdoc:compile-only`, `mdoc:reset`) based on whether the block needs scope sharing or output rendering.
 - Prose immediately preceding a code block must end with `:` (`docs-writing-style` Rule 15).
 - Type definitions use plain ```` ```scala ```` without mdoc modifiers — they are structural illustrations, not executable examples.
 - Method signatures inside Construction subsections likewise use plain ```` ```scala ```` (signature is illustrative; the runnable example follows).

@@ -1,6 +1,6 @@
 ---
 name: research
-description: Shared research procedure for documentation agents and skills — find source, tests, examples, patterns, and GitHub history when researching a ZIO topic. Mounted by the researcher subagent (docs-researcher in the Claude Code plugin); its plugin counterpart, docs-research, is also loaded directly by the plugin-only docs-add-missing-section skill, which has no flowrite equivalent.
+description: Shared research procedure for documentation agents and skills — find source, tests, examples, patterns, and GitHub history when researching a ZIO topic. Mounted by the researcher subagent (docs-researcher in the Claude Code plugin); its plugin counterpart, docs-research, is also loaded directly by the plugin's docs-add-missing-section skill (flowrite's add-missing-section researches with its own tools).
 ---
 
 # Source Code Research for Documentation
