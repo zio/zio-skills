@@ -1,9 +1,9 @@
 ---
 name: docs-examples-builder
 description: >
-  Creates, runs and verifies the companion example files for a documentation page
-  (one per section that has code to run, plus a complete example on one-program
-  pages). Use after the draft exists.
+  Creates, runs and verifies the companion example files for a documentation
+  page (one per section that has code to run, plus a complete example on
+  one-program pages). Use after the draft exists.
 model: sonnet
 effort: medium
 skills: docs-examples

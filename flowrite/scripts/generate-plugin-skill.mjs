@@ -503,12 +503,23 @@ const AGENT_MANIFEST = [
     frontmatter: {
       name: 'docs-examples-builder',
       description:
-        'Creates and compiles companion example files for a documentation page (one per section + a ' +
-        'complete example). Use after the draft exists.',
+        'Creates, runs and verifies the companion example files for a documentation page (one per ' +
+        'section that has code to run, plus a complete example on one-program pages). Use after the ' +
+        'draft exists.',
       model: 'sonnet',
       effort: 'medium',
+      skills: 'docs-examples',
     },
     instructions: 'src/subagents/examples-builder.md',
+    // examples-builder.ts mounts flowrite's `examples` skill, whose body is docs-examples'; the
+    // plugin agent loads docs-examples through `skills:` instead, so its name replaces the mount's.
+    substitutions: [
+      [
+        'The mounted `examples` skill holds every rule — layout, which sections get a file, the\nfile template, shared code, the complete example, verification and formatting. Follow it; this file\nonly orders the work.',
+        '`docs-examples` holds every rule — layout, which sections get a file, the file template,\nshared code, the complete example, verification and formatting. Follow it; this file only orders the work.',
+      ],
+      ["override the `examples` skill's fallbacks.", 'override the `docs-examples` fallbacks.'],
+    ],
   },
   {
     name: 'docs-integrator',

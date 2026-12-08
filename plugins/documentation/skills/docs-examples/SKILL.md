@@ -185,7 +185,7 @@ use whichever this project already has wired up, and check before introducing th
 
 - **`SourceFile.print` inside `mdoc:passthrough`** — a project-local helper. Use this when the
   project's docs subproject already defines `docs.SourceFile`.
-- **`mdoc:embed:<path>`** (see `docs-mdoc-conventions`) — a built-in mdoc modifier requiring the docs
+- **`mdoc:embed:<path>`** (see the mdoc conventions skill) — a built-in mdoc modifier requiring the docs
   subproject to depend on `"dev.zio" %% "zio-sbt-source"`. Prefer this for a project that has neither.
 
 Either way, the embedded file must exist on disk **before** mdoc runs. Commission every example file

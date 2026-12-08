@@ -62,7 +62,7 @@ reality differs. Do not mechanically follow steps that no longer fit.
    BEFORE integrate — a page whose claims are wrong should not be wired into the site and
    cross-linked first.
 8. **Integrate.** Delegate to the `docs_integrator` subagent with the `task` tool. Name the
-   page path, the **Reference** category (not Guides), and the cross-reference direction:
+   page path, the **Reference** category (not Tutorials or How-to Guides), and the cross-reference direction:
    reference pages are linked TO from tutorials and how-to guides, so ask for inbound
    "See also" links from those pages where relevant. It wires `sidebars.js` and
    `docs/index.md`, adds the cross-references, and verifies every link.

@@ -72,7 +72,7 @@ reality differs. Do not mechanically follow steps that no longer fit.
    especially: an invented RELATIONSHIP between two real types is the drift a module reference is
    most likely to carry.
 9. **Integrate.** Delegate to the `docs_integrator` subagent with the `task` tool. Name the module page
-   path, the layout, and the **Reference** category (not Guides). For a hierarchical layout also give it
+   path, the layout, and the **Reference** category (not Tutorials or How-to Guides). For a hierarchical layout also give it
    each group's label with its subpage ids (`reference/<module-kebab>/<type-kebab>`, in reading order)
    so the sidebar becomes a category holding the index plus one sub-category per group; a flat layout is
    a single doc entry. Reference pages are linked TO from tutorials and how-to guides, so ask for

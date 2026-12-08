@@ -64,7 +64,7 @@ differs. Do not mechanically follow steps that no longer fit.
    confirm-and-stop protocol). A tutorial's prose is looser than a reference page's, but its claims
    are not: a step that names a method the library lacks sends a learner nowhere.
 8. **Integrate.** Delegate to the `docs_integrator` subagent with the `task` tool. Name the tutorial
-   path and the **Guides** category (not Reference). Ask it to link out to the reference pages for the
+   path and the **Tutorials** category (not Reference). Ask it to link out to the reference pages for the
    types the tutorial teaches **that already exist** — check first, and say which they are. A tutorial
    run writes a tutorial: never ask for a reference page to be created, and never accept a stub written
    to make a link resolve.
