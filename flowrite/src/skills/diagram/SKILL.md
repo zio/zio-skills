@@ -160,7 +160,8 @@ In both formats: label edges with what flows along them; annotate consequences, 
 `svg_pair.py` checks each file as it writes it: XML parses, width at most 760 and equal to the
 `viewBox`, `<title>` and `<desc>` present, no text estimated to run off the canvas. Then render both
 themes on the site's page colours and **look** at the result: `references/render_pair.sh <dir>
-<name>` writes one PNG with light on white and dark on the dark page colour. Fix overlaps, cramped
+<name>` writes one PNG with light on white and dark on zio.dev's dark page colour (for zioblocks.com
+add `'#141a2e'` as a third argument). Fix overlaps, cramped
 labels and arrows that cross text in the script, then generate and look again. Say in the PR exactly
 what you checked and how.
 
