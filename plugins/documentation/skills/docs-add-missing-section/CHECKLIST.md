@@ -5,8 +5,8 @@ Run through every item after Step 6 (Verify) and before Step 7 (Commit). The mdo
 ## Section Selection
 
 - [ ] The section being added is genuinely missing (not just thin) — if it exists but lacks substance, use `docs-enrich-section` instead
-- [ ] The section type is one of: Construction, Predefined Instances, Comparison, Advanced Usage, Motivation
-- [ ] The section's insertion point follows the canonical ordering documented in `SKILL.md` Step 1
+- [ ] The section type is one of: Construction, Predefined Instances, Comparison, When to Use, Advanced Usage, Motivation
+- [ ] The section's insertion point follows the canonical ordering documented in `SKILL.md` Step 3
 - [ ] The chosen pattern from `references/section-patterns.md` is followed exactly (subsection layout, table layout, code-block modifier)
 
 ## Content Quality

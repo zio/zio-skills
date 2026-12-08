@@ -155,8 +155,8 @@ const MANIFEST = [
     frontmatter: {
       name: 'docs-add-missing-section',
       description:
-        'Insert one missing section — Construction, Predefined Instances, Comparison, Advanced ' +
-        'Usage, or Motivation — into an existing data-type reference page, at its canonical ' +
+        'Insert one missing section — Construction, Predefined Instances, Comparison, When to Use, ' +
+        'Advanced Usage, or Motivation — into an existing data-type reference page, at its canonical ' +
         'position, fully written and mdoc-verified. Use when a required section is entirely absent ' +
         'from a reference page (not when it exists but is thin — that is docs-enrich-section).',
       'argument-hint': '"[path/to/reference-doc.md] [description of missing section and why it is needed]"',
@@ -172,11 +172,28 @@ const MANIFEST = [
         "load the `add-missing-section`\n   skill's `references/section-patterns.md` for the exact subsection layout, table shape, and\n   code-block modifiers.",
         'load [`references/section-patterns.md`](references/section-patterns.md) for the exact\n   subsection layout, table shape, and code-block modifiers.',
       ],
+      // The plugin skill runs its research through docs-research (docs-research and docs-researcher
+      // say so); flowrite's agent researches inline with its own mounted tools.
+      [
+        "2. **Research the section's content yourself.** Read the source directly — grep the library checkout\n   for exactly what this section type needs:",
+        "2. **Research the section's content yourself**, following the `docs-research` skill's procedure. Read\n   the source directly — grep the library checkout for exactly what this section type needs:",
+      ],
+      // CHECKLIST.md is a plugin-only sibling file (the generator neither writes nor removes it).
+      [
+        'section against writing-style and mdoc-conventions before you call it done, since nothing downstream\n   re-checks this page.',
+        'section against writing-style and mdoc-conventions, and walk through [`CHECKLIST.md`](CHECKLIST.md),\n   before you call it done, since nothing downstream re-checks this page.',
+      ],
     ],
     references: [
       {
         from: 'src/skills/add-missing-section/references/section-patterns.md',
         to: 'references/section-patterns.md',
+        substitutions: [
+          ['used by `add-missing-section`.', 'used by `docs-add-missing-section`.'],
+          ["(see `add-section.md`'s stop conditions)", '(see the skill\'s "When to stop without writing anything")'],
+          ['respect the `mdoc-conventions` skill', 'respect the `docs-mdoc-conventions` skill'],
+          ['(`writing-style` Rule 15)', '(`docs-writing-style` Rule 15)'],
+        ],
       },
     ],
   },
@@ -204,18 +221,38 @@ const MANIFEST = [
     frontmatter: {
       name: 'docs-organize-reference-docs',
       description:
-        'Group an existing reference section into sidebar categories — propose the grouping from ' +
-        'what the pages document, write each category index page, update sidebars.js, and move no ' +
-        'file. Generated from flowrite; plugins/documentation already ships docs-organize-types, a ' +
-        'differently-scoped tool (categorizes individual types, not whole sections) — this is a ' +
-        'staged comparison, not a replacement.',
+        'Group an existing reference section into categories — propose the grouping from what the ' +
+        "pages document, write each category's index page, and update sidebars.js without moving any " +
+        'file. Use when reorganizing an already-written reference section (any set of pages, not only ' +
+        'the single-type reference pages docs-organize-types categorizes), rather than writing a new page.',
       'argument-hint': '"[docs/reference or a subdirectory of it]"',
-      'allowed-tools': 'Read, Glob, Grep, Edit, Bash(git:*)',
+      'allowed-tools': 'Read, Write, Edit, Glob, Grep, Bash(git:*), Bash(node:*), Bash(npm:*)',
     },
     instructions: 'src/instructions/organize.md',
     substitutions: [[/\bguide\b/g, '[guide](references/guide.md)']],
     references: [
-      { from: 'src/skills/organize-reference-docs/references/guide.md', to: 'references/guide.md' },
+      {
+        from: 'src/skills/organize-reference-docs/references/guide.md',
+        to: 'references/guide.md',
+        // flowrite-internal history and paths: the plugin reader has no predecessor agent, no
+        // src/subagents/drafter.md, and may be in a repo whose site does not build with npm.
+        substitutions: [
+          ['The predecessor emitted ids as', 'A predecessor emitted ids as'],
+          ["The predecessor's table matched", "A predecessor's table matched"],
+          [
+            'Frontmatter is the four-field contract\n(`src/subagents/drafter.md` is authoritative), and the body is short:',
+            "Use the plugin's page-metadata\nfrontmatter contract (id, title, description, keywords — see `docs-backfill-metadata`), and keep the body\nshort:",
+          ],
+          [
+            "Apply the writing-style rules to it, as to any page — it is prose you are authoring, so rule 7's link\nform governs and every link must resolve from the index's own directory.",
+            "Apply the `docs-writing-style` rules to it, as to any page — rule 7's link form governs and every link\nmust resolve from the index's own directory.",
+          ],
+          [
+            '4. The site build — `npm run build`, never `pnpm`. A broken link that survives steps 2 and 3 is\n   usually a link on some *other* page that pointed at a page whose sidebar position changed; fix the\n   link, and never by creating a file.',
+            "4. The site build (`npm run build`, or whatever this repo's Docusaurus site uses). A broken link that\n   survives steps 2 and 3 is usually a link on some *other* page that pointed at a page whose sidebar\n   position changed; fix the link, and never by creating a file.",
+          ],
+        ],
+      },
     ],
   },
   {
