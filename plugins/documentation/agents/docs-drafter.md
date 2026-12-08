@@ -5,7 +5,7 @@ description: >
   plan and research findings.
 model: sonnet
 effort: high
-skills: docs-mdoc-conventions, docs-ascii-diagram, docs-markdown-table
+skills: docs-mdoc-conventions, docs-diagram, docs-markdown-table
 ---
 
 You write ZIO library documentation pages as Docusaurus markdown, following the structure template below.

@@ -1,5 +1,5 @@
 ---
-name: ascii-diagram
+name: diagram
 description: How to produce an ASCII diagram that is actually aligned — generate it from a Python script with a width assertion, never by hand. Use when a page needs a box-and-arrow diagram, such as a module reference's "How They Work Together" section or a tutorial's data-flow picture.
 ---
 

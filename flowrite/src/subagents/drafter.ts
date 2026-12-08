@@ -1,6 +1,6 @@
 import { defineSubagent, useSkill } from '@flue/runtime';
 import mdocConventions from '../skills/mdoc-conventions/SKILL.md';
-import asciiDiagram from '../skills/ascii-diagram/SKILL.md';
+import diagram from '../skills/diagram/SKILL.md';
 import markdownTable from '../skills/markdown-table/SKILL.md';
 import { TIERS } from '../runtime/models.ts';
 import { docKind } from '../runtime/run-context.ts';
@@ -22,7 +22,7 @@ import instructions from './drafter.md';
  * and a model asked to reproduce 103 lines of structure.md verbatim paraphrases it.
  *
  * `mdoc-conventions` is still MOUNTED rather than returned, because its content lives in its
- * `SKILL.md` with no `references/` file behind it — the mount is its only delivery path. `ascii-diagram`
+ * `SKILL.md` with no `references/` file behind it — the mount is its only delivery path. `diagram`
  * and `markdown-table` are mounted for the same reason, and stay mounts rather than joining the returned
  * blocks: only some pages contain a diagram or a table, so their bodies should load on the model's
  * decision rather than ride every drafting delegation.
@@ -38,7 +38,7 @@ import instructions from './drafter.md';
  */
 export function Drafter() {
   useSkill(mdocConventions);
-  useSkill(asciiDiagram);
+  useSkill(diagram);
   useSkill(markdownTable);
   const kind = docKind();
   return [instructions, ``, structureBlock(kind), ``, styleBlock()].join('\n');
