@@ -56,7 +56,8 @@ briefly forked into a differently-named, un-cross-referenced copy) and cost a de
    declares its mounted skills. Its plugin body is still hand-mirrored rather than generator-produced
    — like `mdoc-conventions`/`diagram`/`markdown-table`/`writing-style`, it is a mounted
    "expertise" skill, not an instruction-driven `MANIFEST`-generated one, so edit both copies together
-   and keep them byte-identical below the frontmatter.
+   and keep them byte-identical below the frontmatter. `diagram` also has a `references/` folder;
+   keep it identical too (`diff -r` the two folders).
 4. **Naming convention.** A flowrite skill named `X` maps to plugin skill `docs-X` under
    `plugins/documentation/skills/`. A flowrite subagent named `X` maps to plugin agent `docs-X` (or its
    already-`docs-`-prefixed name, e.g. `docs-integrator`) under `plugins/documentation/agents/`. If you

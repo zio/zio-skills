@@ -23,7 +23,8 @@ import instructions from './drafter.md';
  *
  * `mdoc-conventions` is still MOUNTED rather than returned, because its content lives in its
  * `SKILL.md` with no `references/` file behind it — the mount is its only delivery path. `diagram`
- * and `markdown-table` are mounted for the same reason, and stay mounts rather than joining the returned
+ * (whose `references/` files ride along in the mount, read on demand) and `markdown-table` are
+ * mounted too, and stay mounts rather than joining the returned
  * blocks: only some pages contain a diagram or a table, so their bodies should load on the model's
  * decision rather than ride every drafting delegation.
  *
