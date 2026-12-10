@@ -40,13 +40,17 @@ briefly forked into a differently-named, un-cross-referenced copy) and cost a de
    flowrite's new content is wrong), does the output look structurally sane, and — the one case that
    still needs a human decision — does a *new* flowrite skill or subagent need a *new* manifest entry
    (the generator only emits what's already listed; it won't notice a new source file on its own).
-   Two cases are a standing exception, not because their flowrite counterpart might be wrong, but
+   Three cases are a standing exception, not because their flowrite counterpart might be wrong, but
    because there is no flowrite counterpart to promote from at all:
    - `docs-organize-types` vs. flowrite's `organize-reference-docs` (→ `docs-organize-reference-docs`)
      — differently scoped tools that coexist on purpose, not a fork to reconcile.
    - `docs-integrate` — a pre-existing plugin skill with **no** flowrite skill or subagent-name match
      at all (`docs_integrator` is a subagent, not a skill). Out of scope for mechanical generation
      entirely; don't merge or delete it on the assumption it's a stale fork of something in flowrite.
+   - `docs-garden` — a plugin-only orchestrator: it drives Claude Code's `Skill` and `Task` tools and
+     asks the user which findings to fix, so it has no Flue counterpart to generate it from. The
+     unattended Flue version is the unbuilt `docs-gardener` RFC
+     (`docs/superpowers/specs/2026-07-16-docs-gardener-design.md`). Keep it; don't delete it as drift.
 
    `docs-research` is no longer in this list. It now has a real flowrite counterpart,
    `src/skills/research/SKILL.md`, mounted into the `researcher` subagent via `useSkill` and declared

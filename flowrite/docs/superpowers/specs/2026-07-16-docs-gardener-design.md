@@ -1,9 +1,24 @@
 # RFC + Spec: `docs-gardener` — periodic documentation drift/gap detector
 
-- **Status:** Partly implemented — see "What exists now" below
+- **Status:** Partly implemented — see "Update (2026-12-10)" and "What exists now" below
 - **Date:** 2026-07-16
 - **Component:** flowrite (Flue-based ZIO documentation agents)
 - **Author:** @khajavi
+
+## Update (2026-12-10)
+
+Two things changed since the note below was written:
+
+- `fact_checker` is no longer a role of its own. Commit 409547a merged it into `reviewer`
+  (`src/subagents/reviewer.md`, "Fact-check"), and the `fact_check_page` phase tool is gone; the writer
+  reaches the reviewer with `task` like any other subagent. Read "the `fact_checker` role" below as the
+  reviewer's fact-check mode.
+- The interactive half of this RFC exists as a Claude Code plugin skill,
+  `plugins/documentation/skills/docs-garden/`. A person runs it on one docs section; it sweeps that
+  section (sidebar and index sync, links, pins, a per-section fact-check through `docs-reviewer`),
+  writes a ranked report with evidence, and fixes the findings the person picks in one PR. Its
+  `scripts/garden_scan.mjs` is the deterministic part. What stays unbuilt is the unattended part: the
+  Flue agent, the rolling GitHub issue and the cron.
 
 ## What exists now (2026-08-20)
 
