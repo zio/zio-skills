@@ -133,8 +133,23 @@ const refMembership = new Map(); // id -> Set(sidebar names) via { type: 'ref' }
 const sidebarMissing = []; const sidebarHrefs = [];
 if (sidebarFile) {
   let sidebars;
-  try { sidebars = createRequire(import.meta.url)(sidebarFile); sidebars = sidebars.default ?? sidebars; }
-  catch (e) { add('sidebar-unreadable', null, null, `${rel(sidebarFile)} could not be loaded: ${e.message}`); }
+  // A sidebars file may require modules the site generates at build time (zio/zio's
+  // ./ecosystem-sidebar, ./per-project-sidebars). Stand in an empty array for a missing relative
+  // require of the sidebars file itself (it spreads into an array or an object alike) and say so.
+  const req = createRequire(import.meta.url);
+  const Module = req('node:module');
+  const origLoad = Module._load; const stubbed = [];
+  Module._load = function (request, parent, isMain) {
+    try { return origLoad.call(this, request, parent, isMain); }
+    catch (e) {
+      if (e.code === 'MODULE_NOT_FOUND' && request.startsWith('.') && parent?.filename === sidebarFile) { stubbed.push(request); return []; }
+      throw e;
+    }
+  };
+  try { sidebars = req(sidebarFile); sidebars = sidebars.default ?? sidebars; }
+  catch (e) { add('sidebar-unreadable', null, null, `${rel(sidebarFile)} could not be loaded: ${e.message.split('\n')[0]}`); }
+  finally { Module._load = origLoad; }
+  if (stubbed.length) add('sidebar-partial', null, null, `${rel(sidebarFile)} requires ${stubbed.join(', ')}, missing from the checkout (generated at build time?); read as empty, so a page listed only there shows as not-in-sidebar`, { sidebarFile: rel(sidebarFile) });
   const note = (map, id, sb) => { if (!map.has(id)) map.set(id, new Set()); map.get(id).add(sb); };
   const visit = (item, sb) => {
     if (typeof item === 'string') { note(membership, item, sb); if (!byId.has(item)) sidebarMissing.push({ id: item, sb }); return; }
