@@ -158,6 +158,7 @@ Quality checks:
 - **`docs-find-documentation-gaps`** — Scan project for undocumented types/modules
 - **`docs-report-method-coverage`** — Check that all public members are documented
 - **`docs-data-type-list-members`** — Extract public members from a Scala type
+- **`docs-garden`** — Tend an existing docs section: run every check in a fixed order (drift from source, stale pins, links, sidebar and index sync, diagrams), write one ranked report with evidence, then fix the findings you pick in one PR
 - **`docs-skill-retrospection`** — Improve a docs-* skill from execution feedback
 
 ### Writing Style Rules Split
