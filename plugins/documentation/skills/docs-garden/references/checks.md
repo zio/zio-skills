@@ -15,7 +15,7 @@ and what turns it into nothing.
 | `sidebar-internal-href` | A `type: 'link'` item to a page inside the site. | The target is outside the docs plugin (a blog, another site section). |
 | `index-missing-child` | Read the index page: is it meant to list every page in its folder? | The index lists a curated subset on purpose (says "highlights", "start here"). |
 | `frontmatter-missing` | None needed. | Never a High or a Medium. Group all of a section's pages into one Low finding. |
-| `version-pin` | Compare with the version the library's own build uses (`build.sbt`, `project/*.scala`), then with the latest release: `gh release list -R zio/<repo> --limit 5`, or Maven Central: `curl -s https://repo1.maven.org/maven2/dev/zio/<artifact>_3/maven-metadata.xml \| grep -o '<latest>[^<]*'`. The library's own artifacts should use `@VERSION@`, which the build fills in. | The page explains the pin (a migration guide from that version, a minimum version, an example of an old API). Read three lines either side. |
+| `version-pin` | The right version is the one the library's own build uses (`build.sbt`, `project/*.scala`) when the build depends on that artifact, so the page matches what the docs compile against. Otherwise it is the latest release: `gh release list -R zio/<repo> --limit 5`, or Maven Central: `curl -s https://repo1.maven.org/maven2/dev/zio/<artifact>_3/maven-metadata.xml \| grep -o '<latest>[^<]*'`. The library's own artifacts should use `@VERSION@`, which the build fills in. | The page explains the pin (a migration guide from that version, a minimum version, an example of an old API). Read three lines either side. |
 | `template-pin` | Open the template's build file (`gh api repos/<owner>/<template>/contents/<path>`; for g8 templates, `src/main/g8/build.sbt` and `default.properties`) and compare its versions with the latest releases. | The template's versions are current. The finding belongs to the template repo, so report it, and name the template repo as where the fix goes. |
 | external links | `curl -sS -o /dev/null -L --max-time 10 -w '%{http_code}' '<url>'`, at most 50 per run, one at a time. | Any status other than 404 or 410. List timeouts and 403s as notes; many sites block scripts. |
 
@@ -26,7 +26,7 @@ The scanner's inventory is not a list of problems. It tells step 4 where to look
 - `uncompiled-code`: a plain ` ```scala ` fence. mdoc never compiles it, so a signature, an overload or
   an argument type can be wrong forever. Every one gets fact-checked.
 - `diagram`: an ASCII fence, a Mermaid block, an image or an imported component. A picture makes
-  claims about order, ownership and flow just like prose does. For an SVG, read its `<text>` elements;
+  claims about order, ownership and flow just like prose does. For an SVG, read its `<text>` elements (draw.io exports keep labels in `foreignObject` and the `content` attribute);
   for a light/dark pair, check both say the same.
 
 ## Embedded example files (step 5)

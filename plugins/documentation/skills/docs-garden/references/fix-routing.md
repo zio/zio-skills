@@ -14,11 +14,14 @@ finding IDs in the commit message.
 | Index that misses a page | edit directly | Add the line in the index's existing style and order. |
 | Orphan page (nothing links to it) | `docs-cross-linker` skill | Name the page; that skill adds inbound prose links. |
 | Stale pin of the library's own artifact | edit directly | Replace the literal version with `@VERSION@`. |
-| Stale pin of another artifact | edit directly | Set the latest release you confirmed. Re-run mdoc if the block compiles. |
+| Stale pin of another artifact | edit directly | Set the version the library's own build uses for it; if the build does not use it, the latest release. Re-run mdoc if the block compiles. |
 | Template pin | none in this repo | Report it for the template repo. Do not edit the template from this run. |
 | Dead external link | edit directly | Use the page's new address if you found it; otherwise drop the link and keep the words. |
 | Missing frontmatter | `docs-backfill-metadata` skill | One page per call. |
 | Missing member on a reference page | `docs-add-missing-section` or `docs-enrich-section` skill | Usually a later run: these write prose. |
+| Typos, garbled sentences | edit directly | Only the words the finding names. |
+| Rendering problem | edit directly | Change the mdoc modifier (`mdoc:invisible:reset` for a scope reset, `mdoc` for output the text promises), or make a slow or random block fixed and short. Then mdoc. |
+| Code that compiles but misleads | `docs-fixer` agent | Same as a fact finding. |
 | Prose style | `docs-check-compliance` skill | Only if the user asks; not a garden finding. |
 
 ## Verifying the fixes
@@ -28,7 +31,10 @@ finding IDs in the commit message.
   sbt "docs/mdoc --in docs/<page>.md --out website/docs/<page>.md"
   ```
   Never a bare `sbt docs/mdoc`, which compiles the whole tree. The docs project and the output folder
-  differ between repos: check the repo's `build.sbt` (`mdocIn`, `mdocOut`) before running it.
+  differ between repos: check the repo's `build.sbt` (`mdocIn`, `mdocOut`) before running it. The
+  first run compiles every module the docs depend on, which takes minutes. The output folder is
+  normally git-ignored; check `git status` afterwards and never commit mdoc output. When time or memory
+  is short, compile first the pages whose `mdoc` blocks a fix changed.
 - **Site build**, when a sidebar, a link or a file name changed: the build step of `docs-integrate`.
-- **Scanner again** on the section. Each fixed candidate is gone and nothing new appears.
+- **Scanner again** on the section. Each fixed candidate is gone and nothing new appears, except a fixed `version-pin` of another library, which stays a candidate and must now show the version you set.
 - **Memory.** Run `free -g` before sbt or a site build. If under 4 GB is available, wait.

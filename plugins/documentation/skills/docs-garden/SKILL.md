@@ -35,6 +35,10 @@ which pages go first.
 Before step 1, record the commit (`git rev-parse --short HEAD`) and check `git status --short` is
 clean. The report names that commit, and the fix half must start from it.
 
+**Answers given up front count.** If the request already says which findings to fix, which branch to
+use, or whether to push, use those answers and do not ask again. If the user is not there to pick
+findings, stop after the report: the fix half never starts without a pick.
+
 ## The report half
 
 Run the steps in this order. The cheap, deterministic ones come first, and their output tells the
@@ -52,16 +56,30 @@ expensive ones where to look.
    pin from a deliberate one and which sidebar gaps are on purpose.
 3. **Check external links**, at most 50 per run, with the command in [checks.md](references/checks.md).
    Only 404 and 410 are findings; a timeout or a 403 is a note.
-4. **Fact-check the pages against the source.** For each page, split it at its `##` headings and send
-   each section to the `docs-reviewer` agent in its fact-check mode, a few calls in parallel:
+4. **Fact-check the pages against the source.** For each page, split it at its `##` headings (the
+   text before the first `##` is a section too; a `###` stays with its `##`). Send the sections to the
+   `docs-reviewer` agent in its fact-check mode, adjacent short sections batched into one call of up to
+   about 150 page lines, up to 6 calls in parallel:
    ```
-   Task(subagent_type: "docs-reviewer", prompt: "Fact-check. Page: <path>. Section: \"<heading>\".
+   Task(subagent_type: "docs-reviewer", prompt: "Fact-check. Page: <path>. Sections: \"<heading>\", ....
      Subject: <type or module>. Library sources: <source root(s)>.")
    ```
    Sections first that hold a plain ` ```scala ` fence or a diagram from the scanner's inventory:
    nothing compiles those, so that is where wrong signatures and wrong pictures survive. For a diagram,
    add to the prompt: "Check the diagram too: every arrow, order and label it shows is a claim." For
-   an SVG, give the reviewer the SVG path; its `<text>` elements are the labels.
+   an SVG, give the reviewer the SVG path; its labels are in `<text>` elements, or in `foreignObject`
+   and the `content` attribute in draw.io exports.
+
+   Treat what comes back as a draft, and check three things before a drift goes in the report:
+   - **The line.** Find the quoted text in the page yourself; reviewers sometimes cite a nearby line.
+   - **Sample output.** A corrected output block comes from running the code or reading the example
+     that prints it, never from the reviewer's guess. If neither is possible, the fix says "remove
+     the output" or the finding goes under "Not confirmed".
+   - **Severity.** The report's severity comes from the
+     [severity table](references/report-format.md), not from the reviewer.
+
+   A reviewer note that something "is not a drift" because the page contradicts only itself is a
+   step 5 candidate, not a dismissal.
 5. **Read each page once yourself**, for what the reviewer does not look at. It checks claims about
    the code, one section at a time; it does not compare the page with itself or with its example
    files. Look for:
@@ -73,15 +91,20 @@ expensive ones where to look.
    - **rendering problems**: an empty `mdoc:reset` block that renders as an empty box, `mdoc:silent`
      hiding the output the text promises, a block that sleeps or prints random output at build time,
      an admonition that never closes;
-   - **typos and garbled sentences**, as one Low finding per page.
+   - **typos and garbled sentences**, as one Low finding per page;
+   - **code that compiles but misleads**, such as a type alias where the real type is meant.
 
    The [checks table](references/checks.md) lists the patterns real audits found.
-6. **Coverage, for reference sections only.** Missing types: the scanner of
-   `docs-find-documentation-gaps` restricted to the module. Missing members of one type's page:
-   `docs-report-method-coverage`. Skip this step for guides and tutorials.
+6. **Coverage, only when the user asks for it.** Coverage findings are Low and need writing, so a
+   garden run rarely fixes them. Missing types in a whole module: `docs-find-documentation-gaps` on that
+   module's root. Missing members of one type's reference page: `docs-report-method-coverage` (if
+   scala-cli fails on its Bloop server, add `--server=false`). Leave out members that are private,
+   `private[...]`, deprecated or plainly internal helpers.
 7. **Write the report** in the [report format](references/report-format.md), most severe first, and
-   give the user its path. It goes under `target/docs-garden/` when `git check-ignore -q target`
-   succeeds, otherwise in the system temp folder. It is never committed.
+   give the user its path. It goes under `target/docs-garden/` when
+   `git check-ignore -q target/docs-garden/report.md` succeeds (ask about the file, not the folder: a
+   `target/` rule does not match a folder that does not exist yet), otherwise in the system temp
+   folder. It is never committed.
 
 **No evidence, no finding.** Every finding cites the docs line and its evidence: a source
 `path:line` you opened, a command and its output, or another line of the same page. When you are not
@@ -98,11 +121,13 @@ user fixes it, and the page gets worse.
    the report names.
 10. **Fix each group through the skill or agent the [routing table](references/fix-routing.md) names**,
     one commit per group, the finding IDs in the commit message. For a fact finding, give `docs-fixer`
-    the reviewer's corrected statement exactly as the reviewer wrote it.
-11. **Verify.** Compile every page you touched with mdoc, one page at a time (the command is in the
-    [routing table](references/fix-routing.md)). If a sidebar, a link or a file name changed, build
-    the site too. Re-run the scanner on the section: each fixed candidate must be gone, and no new one
-    may appear.
+    the reviewer's corrected statement exactly as the reviewer wrote it. When a fix moves or rewrites a
+    block rather than replacing a span, give `docs-fixer` the exact final text and where it goes.
+11. **Verify.** Compile with mdoc, one page at a time, every touched page whose `mdoc` blocks
+    changed (the command and its caveats are in the [routing table](references/fix-routing.md)). If a
+    sidebar, a link or a file name changed, build the site too. Re-run the scanner on the section: each
+    fixed candidate is gone and no new one appears. A fixed `version-pin` of another library stays a
+    candidate (the scanner flags every literal version); check that it now shows the version you set.
 12. **Show the result and ask before pushing.** Show the commits and the scanner counts before and
     after, then ask: "Push branch `<branch>` to `<remote>` and open a PR against `<base>`?" On yes, push
     and open the PR with the body from the [report format](references/report-format.md). Never merge.
