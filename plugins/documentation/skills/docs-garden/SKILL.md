@@ -102,9 +102,9 @@ expensive ones where to look.
    `private[...]`, deprecated or plainly internal helpers.
 7. **Write the report** in the [report format](references/report-format.md), most severe first, and
    give the user its path. It goes under `target/docs-garden/` when
-   `git check-ignore -q target/docs-garden/report.md` succeeds (ask about the file, not the folder: a
-   `target/` rule does not match a folder that does not exist yet), otherwise in the system temp
-   folder. It is never committed.
+   `git check-ignore -q target/docs-garden/report.md` succeeds, otherwise in the system temp folder.
+   Ask git about the file path: `git check-ignore target` answers "not ignored" for a `target/` rule
+   while the folder does not exist yet. The report is never committed.
 
 **No evidence, no finding.** Every finding cites the docs line and its evidence: a source
 `path:line` you opened, a command and its output, or another line of the same page. When you are not
