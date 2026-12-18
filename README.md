@@ -4,7 +4,7 @@ Teaching coding agents (Claude Code, Cursor, Codex, Gemini, OpenCode) how to bui
 
 This marketplace currently ships two plugins:
 
-- **`zio-skills`** — Build ZIO and ZIO HTTP applications (server scaffolding, OpenAPI code generation, endpoint API, …).
+- **`zio-skills`** — Build ZIO, ZIO HTTP and ZIO Blocks applications: up-to-date documentation lookup, and a compile check before the agent shows its code.
 - **`documentation`** — Write high-quality documentation for ZIO libraries (reference pages, how-to guides, tutorials, mdoc conventions, writing-style enforcement).
 
 ## Installation
@@ -16,7 +16,7 @@ First, add the marketplace, then install one or both plugins:
 ```bash
 claude plugin marketplace add zio/zio-skills
 
-# build apps with ZIO / ZIO HTTP
+# build apps with ZIO, ZIO HTTP and ZIO Blocks
 claude plugin install zio-skills@ziogenetics
 
 # write documentation for ZIO libraries
@@ -25,10 +25,7 @@ claude plugin install documentation@ziogenetics
 
 Then invoke a skill in Claude Code:
 ```
-/zio-http-scaffold
-/zio-http-openapi-to-endpoint
-/zio-http-endpoint-to-openapi
-/zio-http-imperative-to-declarative
+/zio-knowledge
 /docs-data-type-ref
 /docs-how-to-guide
 /docs-tutorial
@@ -122,12 +119,14 @@ That module was `writer-assistant/`, removed in this repository once its capabil
 
 ## Skills
 
-### ZIO HTTP (`zio-skills` plugin)
+### ZIO (`zio-skills` plugin)
 
-- **`zio-http-scaffold`** — Scaffold a minimal ZIO HTTP server and client
-- **`zio-http-openapi-to-endpoint`** — Generate Endpoint declarations from an OpenAPI spec
-- **`zio-http-endpoint-to-openapi`** — Generate OpenAPI documentation from Endpoint declarations + serve Swagger UI
-- **`zio-http-imperative-to-declarative`** — Convert imperative routes to typed Endpoint API
+The three knowledge skills load on their own for any ZIO, ZIO HTTP or ZIO Blocks task. Each looks up the current documentation (MCP server first, `llms.txt` as fallback) and compiles the code it writes before showing it.
+
+- **`zio-knowledge`** — ZIO core and the ZIO ecosystem (zio.dev)
+- **`zio-http-knowledge`** — ZIO HTTP (ziohttp.com)
+- **`zio-blocks-knowledge`** — ZIO Blocks (zioblocks.com)
+- **`logo-design`** — Design or critique a logo or brand sheet
 
 ### Documentation (`documentation` plugin)
 

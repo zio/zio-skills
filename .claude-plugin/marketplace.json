@@ -7,7 +7,7 @@
   "plugins": [
     {
       "name": "zio-skills",
-      "description": "Coding agent skills for building applications with ZIO and ZIO HTTP. Start here for server scaffolding, OpenAPI code generation, endpoint API patterns, and more.",
+      "description": "Coding agent skills for building applications with ZIO, ZIO HTTP and ZIO Blocks: up-to-date documentation lookup, and a compile check before the agent shows its code.",
       "version": "0.3.0",
       "source": "./plugins/zio-skills",
       "author": {
