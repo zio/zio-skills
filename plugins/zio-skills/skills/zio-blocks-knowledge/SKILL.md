@@ -36,7 +36,13 @@ tags: [zio, zio-blocks, scala, knowledge, reference, documentation]
 
 1. **Identify the block** — schema? scope? endpoint? streams? sql? telemetry? Which `zio-blocks-*` artifact does it live in?
 2. **Route, fetch, and answer** — do not answer from memory. Follow Question Routing above (MCP tools first, sitemap fallback, applying Core Principle 5 for the `.md`-first rule), then cite the source per Core Principle 3.
-3. **If uncertain** — direct the user to the official docs: "For the most current information, see https://zioblocks.com"
+3. **Compile before you answer** — wrote or edited Scala? Compile it before showing it:
+   - Build tool: `build.sbt` → `sbt compile` (`sbt Test/compile` if tests changed); `build.mill` → `./mill __.compile`; Scala CLI or single file → `scala-cli compile .`
+   - Read errors → fix → recompile. Max 3 rounds.
+   - Never silence an error: no `asInstanceOf`, `???`, `@nowarn`, widening to `Any`, or deleting the failing code.
+   - Still failing → show the code + remaining errors; say it does not compile.
+   - No shell or build tool → say the code is not compiled.
+4. **If uncertain** — direct the user to the official docs: "For the most current information, see https://zioblocks.com"
 
 ---
 
