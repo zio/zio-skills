@@ -35,7 +35,14 @@ tags: [zio, scala, knowledge, reference, documentation, zio ecosystem]
 
 1. **Identify the topic** — effects? fibers? concurrency? streams? testing? dependency injection? error handling? one of the ecosystem libraries?
 2. **Route, fetch, and answer** — do not answer from memory. Follow Question Routing above (MCP tools first, sitemap fallback, applying Core Principle 5 for the `.md`-first rule), then cite the source per Core Principle 3.
-3. **If uncertain** — direct the user to the official docs: "For the most current information, see https://zio.dev"
+3. **Compile before you answer** — wrote or edited Scala? Compile it before showing it:
+   - Build tool: `build.sbt` → `sbt compile` (`sbt Test/compile` if tests changed); `build.mill` → `./mill __.compile`; Scala CLI or single file → `scala-cli compile .`
+   - Read errors → fix → recompile. Max 3 rounds.
+   - ZIO errors name the fix: `ZLAYER ERROR … provide a layer for … X` → add X's layer to `provide`; `Found: ZIO[R, SomeError, A]` where `UIO`/`URIO` required → handle `SomeError` (`catchAll`, `fold`; `orDie` only if it truly cannot happen).
+   - Never silence an error: no `asInstanceOf`, `???`, `@nowarn`, widening to `Any`, or deleting the failing code.
+   - Still failing → show the code + remaining errors; say it does not compile.
+   - No shell or build tool → say the code is not compiled.
+4. **If uncertain** — direct the user to the official docs: "For the most current information, see https://zio.dev"
 
 ---
 
