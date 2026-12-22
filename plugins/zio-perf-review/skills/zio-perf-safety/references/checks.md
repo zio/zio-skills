@@ -19,6 +19,10 @@ Quick scan:
 | `==` turned into `eq`; a new read-then-write | S9, S10 |
 | `private[zio]` effect node reshaped; `assert` added, removed or disabled | S12, S14 |
 | queue, mailbox or batching replaced | S15 |
+| a collection swapped for one that compacts or drains on access | S16 |
+| an effect stored for later, work moved to worker fibers, a captured value turned into a lookup | S17 |
+| `size`, `sizeCompare`, `isEmpty`, `head` on an input in a method returning an effect | S18 |
+| a new `Int` counter or index per element, a size taken from an argument | S19, S4 |
 
 In the test sketches, `subject`, `resource` and `op` stand for the code under review. Run each sketch on base and head.
 Terms: a *finalizer* is code that must run when an effect or scope ends. A *fiber* is ZIO's lightweight thread. The *run loop* is the interpreter that executes effect steps one by one. A *defect* is an unexpected error (`Cause.die`); a *failure* is a typed error (`Cause.fail`).
@@ -276,6 +280,55 @@ test("each producer's items stay in order") {
 } @@ TestAspect.nonFlaky
 ```
 **PRs.** [#10427](https://github.com/zio/zio/pull/10427), [#10523](https://github.com/zio/zio/pull/10523)
+
+### S16  Does a read now change the structure it reads?
+**Asked when the diff.** replaces a plain collection with one that compacts, drains, migrates or caches on access; makes `iterator`, `size`, `toChunk` or a getter move items between internal parts.
+**What went wrong before.** [#10637](https://github.com/zio/zio/pull/10637) (not merged) stored a fiber's children in a structure whose `iterator` polls one part and inserts into another. A second reader on another thread could then see an item in neither part, so a parent could skip a child.
+**How to check by reading.** List every reader and the thread it runs on. For each, ask what a second reader sees halfway through the first one's read.
+**Test recipe.** Two threads read in a loop while a third checks that every item added is seen by a full read. Run it on the structure alone first, then through the real caller.
+**PRs.** [#10637](https://github.com/zio/zio/pull/10637)
+
+### S17  Does the work still run in the same fiber context?
+**Asked when the diff.** stores an effect to run later or elsewhere; moves per-item work from a fresh fiber to a reused worker fiber; replaces a value captured at the call site with a lookup inside the effect (`fiberId`, `FiberRef`, executor, interruptibility).
+**What went wrong before.** [#10092](https://github.com/zio/zio/pull/10092) (not merged) completed a promise with an effect that read the fiber id when run, so each waiter recorded itself and not the caller. [#8908](https://github.com/zio/zio/pull/8908) (merged, later reverted by [#9054](https://github.com/zio/zio/pull/9054)) ran each element's effect on long-lived worker fibers in place of one fiber per element.
+**How to check by reading.** For each value the effect reads from its fiber, name the fiber that read it before and the fiber that reads it now. Check `FiberRef` values set by the caller, the interruptible or uninterruptible region, and what a `fork` inside the user function becomes a child of.
+**Test recipe.**
+```scala
+test("user function sees the caller's fiber-local value and region") {
+  for {
+    ref  <- FiberRef.make(0)
+    seen <- ref.locally(42)(subject(a => ref.get.zip(ZIO.checkInterruptible(ZIO.succeed(_)))))
+  } yield assertTrue(seen.forall(_._1 == 42))
+}
+```
+Run the same test inside `.uninterruptible`, with a failing element, under a watchdog: it must still end.
+**PRs.** [#10092](https://github.com/zio/zio/pull/10092), [#8908](https://github.com/zio/zio/pull/8908), [#9054](https://github.com/zio/zio/pull/9054)
+
+### S18  Is the input read once, and only when the effect runs?
+**Asked when the diff.** adds `isEmpty`, `size`, `sizeCompare`, `knownSize`, `head` or `iterator` on an input collection in a method that returns an effect; adds a fast path chosen from the input's size.
+**What can go wrong.** The size is decided when the effect is built, so a mutable collection changed before the run takes the wrong branch. A size test that pulls from an iterator consumes elements of a single-pass `Iterable`, and forces or re-evaluates a lazy one. Each extra traversal repeats any side effect of the collection. This is the collection form of S6.
+**How to check by reading.** Mark where the effect value is built and where it runs. Every read of the input must be on the run side, and the fast path must use the same iterator as the general path. `knownSize` is the only size read that never touches elements.
+**Test recipe.**
+```scala
+test("input is read when the effect runs, exactly once") {
+  final class OneShot[A](it: Iterator[A]) extends Iterable[A] { def iterator: Iterator[A] = it }
+  val buf = scala.collection.mutable.ListBuffer(1)
+  val eff = subject(buf)            // build
+  buf ++= List(2, 3)                // change before the run
+  for {
+    grown <- eff
+    once  <- subject(new OneShot(Iterator(1, 2, 3)))
+  } yield assertTrue(grown.size == 3, once.size == 3)
+}
+```
+**PRs.** No merged example is cited for this question; it was added after a replay review showed the shape.
+
+### S19  Can a new counter, index or size overflow?
+**Asked when the diff.** adds an `Int` sequence number, index or permit count that grows with every element; multiplies or adds a user-supplied size; allocates from a parallelism or buffer parameter.
+**What went wrong before.** [#8908](https://github.com/zio/zio/pull/8908) sized internal structures from the parallelism argument; with a very large value the operator failed where the old one worked, one of the reports behind the revert [#9054](https://github.com/zio/zio/pull/9054).
+**How to check by reading.** For each new number: what is its largest value on a stream that never ends, and with `Int.MaxValue` as the argument? What happens one step past it?
+**Test recipe.** Run with the argument at `Int.MaxValue`. For a running counter, start it near its limit in a scratch copy and push a few elements through.
+**PRs.** [#8908](https://github.com/zio/zio/pull/8908), [#9054](https://github.com/zio/zio/pull/9054)
 
 ## Differential test
 
