@@ -38,7 +38,7 @@ override def enqueuedCount(): Long = if (enqueuedCounter ne null) enqueuedCounte
 **Confidence.** asserted in most threads; some sizes computed or measured.
 **Era.** current.
 **Risk.** Replacing a field with a recomputation moves cost to every call. Dropping `volatile` or an atomic is wrong if another thread reads or writes the value. Safety question: which threads touch it.
-**Confirm.** JOL on base and head; `javap -p` to list fields.
+**Confirm.** JOL on base and head; `javap -p` to list fields. Run JOL in more than one JVM mode and say which: default, compact object headers (`-XX:+UseCompactObjectHeaders`, a normal option from JDK 25, off by default) and, if large heaps matter, no compressed references (`-XX:-UseCompressedOops`). The answer can differ: in #11821 a removed field saved 8 bytes per object under the default layout and nothing with compact headers, where the freed bytes became padding. `object-layout.sh` takes the flags in `JOL_JAVA_OPTS`.
 **PRs.** [#8745](https://github.com/zio/zio/pull/8745), [#11731](https://github.com/zio/zio/pull/11731), [#9762](https://github.com/zio/zio/pull/9762), [#9763](https://github.com/zio/zio/pull/9763), [#9042](https://github.com/zio/zio/pull/9042)
 
 ### L1  `lazy val` is not free
@@ -85,6 +85,6 @@ The PR reported the object going from 48 to 32 bytes.
 
 - Singletons and objects created once per application or layer.
 - Short-lived objects that never outlive one call: that is allocation, see `allocation.md`.
-- A new field that JOL shows fits in existing padding.
+- A new field that JOL shows fits in existing padding, in every JVM mode you report.
 - A `lazy val` in an `object` or other single instance.
 - A `def` turned into a `val` on a single instance.
