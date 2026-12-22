@@ -1,7 +1,7 @@
 {
   "name": "zio-perf-review",
   "description": "Coding agent skills for reviewing zio/zio pull requests for performance: run-loop cost, allocation, memory footprint, benchmark evidence, binary compatibility, and behaviour changes hidden in optimizations.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "author": {
     "name": "Milad Khajavi"
   },
