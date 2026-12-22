@@ -34,6 +34,10 @@ check documentation \
   plugins/documentation/.claude-plugin/plugin.json "$(jv plugins/documentation/.claude-plugin/plugin.json)" \
   ".claude-plugin/marketplace.json (documentation)" "$(mp documentation)"
 
+check zio-perf-review \
+  plugins/zio-perf-review/.claude-plugin/plugin.json "$(jv plugins/zio-perf-review/.claude-plugin/plugin.json)" \
+  ".claude-plugin/marketplace.json (zio-perf-review)" "$(mp zio-perf-review)"
+
 check flowrite \
   flowrite/package.json "$(jv flowrite/package.json)"
 

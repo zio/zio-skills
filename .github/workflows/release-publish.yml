@@ -34,6 +34,7 @@ jobs:
           case "$component" in
             zio-skills)    paths=(plugins/zio-skills .cursor-plugin gemini-extension.json package.json) ;;
             documentation) paths=(plugins/documentation) ;;
+            zio-perf-review) paths=(plugins/zio-perf-review) ;;
             flowrite)      paths=(flowrite) ;;
             *) echo "Unknown component: $component"; exit 1 ;;
           esac
@@ -41,6 +42,7 @@ jobs:
           case "$component" in
             zio-skills)    main_file=plugins/zio-skills/.claude-plugin/plugin.json ;;
             documentation) main_file=plugins/documentation/.claude-plugin/plugin.json ;;
+            zio-perf-review) main_file=plugins/zio-perf-review/.claude-plugin/plugin.json ;;
             flowrite)      main_file=flowrite/package.json ;;
           esac
 

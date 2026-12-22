@@ -2,10 +2,11 @@
 
 ## For AI Agents
 
-This repo is a Claude Code marketplace (`ziogenetics`) containing two plugins:
+This repo is a Claude Code marketplace (`ziogenetics`) containing three plugins:
 
 - **`zio-skills`** (`plugins/zio-skills/`) — building ZIO, ZIO HTTP and ZIO Blocks applications
 - **`documentation`** (`plugins/documentation/`) — writing documentation for ZIO libraries
+- **`zio-perf-review`** (`plugins/zio-perf-review/`) — reviewing zio/zio pull requests for performance
 
 Before modifying any SKILL.md file or adding a new skill:
 

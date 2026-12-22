@@ -1,11 +1,12 @@
 # Versioning
 
-This repo ships three things that change at different speeds, so each has its **own version** and its **own release**.
+This repo ships four things that change at different speeds, so each has its **own version** and its **own release**.
 
 | Component | What it is | Version lives in | Git tag |
 |---|---|---|---|
 | `zio-skills` | The `zio-skills` plugin: `zio-knowledge`, `zio-blocks-knowledge`, `zio-http-knowledge` (they ship together, so they share one version) | `plugins/zio-skills/.claude-plugin/plugin.json`, the `zio-skills` entry in `.claude-plugin/marketplace.json`, `.cursor-plugin/plugin.json`, `gemini-extension.json`, root `package.json` | `zio-skills-vX.Y.Z` |
 | `documentation` | The `documentation` plugin (docs-writing skills, agents) | `plugins/documentation/.claude-plugin/plugin.json`, the `documentation` entry in `.claude-plugin/marketplace.json` | `documentation-vX.Y.Z` |
+| `zio-perf-review` | The `zio-perf-review` plugin (skills for performance review of zio/zio pull requests) | `plugins/zio-perf-review/.claude-plugin/plugin.json`, the `zio-perf-review` entry in `.claude-plugin/marketplace.json` | `zio-perf-review-vX.Y.Z` |
 | `flowrite` | The Node workflow tool in `flowrite/` | `flowrite/package.json` | `flowrite-vX.Y.Z` |
 
 ## Rules

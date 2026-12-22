@@ -12,6 +12,7 @@ on:
         options:
           - zio-skills
           - documentation
+          - zio-perf-review
           - flowrite
       version:
         description: "Release version, X.Y.Z (no leading v)"
