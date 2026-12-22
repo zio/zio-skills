@@ -40,7 +40,7 @@ sbt -J-Xmx3g mimaChecks                               # CI runs exactly this; �
 ```
 
 - PR adds line to `MimaSettings.scala` → finding unless symbol truly unreachable by users. Ask why.
-- No sbt → reason from table, mark [estimate], say "MiMa not run". Partial check without sbt: compile changed file against published jar (`scala-cli compile --dep dev.zio::zio:<v>`), then `javap -p` old and new class, diff member lists.
+- No sbt → reason from table, mark [estimate], say "MiMa not run". Partial check without sbt: compile changed file against published jar (`scala-cli compile --dep dev.zio::zio:<v>`), then `javap -p` old and new class, diff member lists. `scala-cli compile` takes no `-J` ("Unrecognized argument: -J"; `run` only) → use `--server=false`, no heap flag.
 - Prefer: new `private` member + old one kept and forwarding.
 
 ## Gate 2: every Scala version

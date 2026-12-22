@@ -52,7 +52,7 @@ Faster code that does something else = regression. History: merged ZIO optimizat
 
 - Never edit PR branch. Copy spec to scratch dir. Three ways, cheapest first:
   1. Model: copy old and new method bodies into one scratch file as `oldImpl` / `newImpl`, run against published zio. Works when method uses only public API. Say "model" in report.
-  2. Shadow: `scala-cli compile -d out --dep dev.zio::zio:<v> <changed files>`, then run test with `out` first on classpath, published jar after. Works when changed files compile alone against the jar.
+  2. Shadow: `scala-cli compile -d out --dep dev.zio::zio:<v> <changed files>`, then run test with `out` first on classpath, published jar after. Works when changed files compile alone against the jar. `--dep` zio brings zio's own dependencies (incl. `scala-collection-compat`, checked on 2.1.28) → no extra `--dep`; add one only when compile error names missing package. No `-J` on `compile`.
   3. Real build: `sbt "coreTestsJVM/testOnly <Spec>"` in throwaway worktree. Needed when change spans many internal files.
 - Memory rule: sbt only with ≥ 4 GB free, `-J-Xmx3g`, one at a time, exit after.
 - Concurrency tests: `@@ TestAspect.nonFlaky(100)` minimum. One pass = no evidence.
