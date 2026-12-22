@@ -29,6 +29,10 @@ out="$(python3 -I bench-lint.py tests/fixtures/BadBench.scala)"
 absent "UNITRET needs --strict"            "UNITRET" "$out"
 out="$(python3 -I bench-lint.py --strict tests/fixtures/GoodBench.scala)"; code=$?
 [[ $code -eq 0 && -z "$out" ]] && echo "ok   clean benchmark has no findings" || { echo "FAIL clean benchmark: $out"; fail=1; }
+err="$(python3 -I bench-lint.py tests/fixtures/GoodBench.scala 2>&1 >/dev/null)"
+check "clean benchmark says no hits"       "1 benchmark file(s) checked, no hits" "$err"
+err="$(python3 -I bench-lint.py tests/run.sh 2>&1 >/dev/null)"
+check "no benchmark file is said so"       "0 benchmark file(s) checked" "$err"
 out="$(python3 -I bench-lint.py --list tests/fixtures)"
 check "list shows forks and methods"       "forks=3" "$out"
 

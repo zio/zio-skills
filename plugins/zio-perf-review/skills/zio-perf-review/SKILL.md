@@ -67,10 +67,12 @@ Technique with low merge share in history (scheduler 10/83, lock↔atomics 11/59
 
 ## Severity
 
-- **Blocking**: measured regression on hot path · compatibility break · harmful behaviour change shown by a run (test, probe, model) that the PR's tests do not catch.
+- **Blocking**: measured regression on hot path, in a case real code hits · compatibility break · harmful behaviour change shown by a run (test, probe, model) that the PR's tests do not catch.
 - **Should fix**: hot-path claim without numbers · numbers not for this change alone · likely hot-path cost, unmeasured · harmful behaviour change argued by reading only (say "by reading") · code the change adds that cannot do its job (dead fallback, unused new public method).
 - **Nit**: cold-path cost · missing "why" comment · benchmark hygiene.
 - **Info**: fine, worth knowing · cold-path optimization that is small, measured and no harder to read (accept it; do not ask for more).
+
+Regression measured only in a case built to show it (e.g. many receiver types at one call site) while common case is equal or better → **Nit**, or **Should fix** if real code plausibly hits it. State: which case, how far from common use, what common case measured.
 
 Bug that existed before the PR and the PR neither adds nor worsens: no severity, does not change verdict, goes in PRIVATE section only (public table may say "checked S<n>: unchanged by this PR"). Tell human.
 

@@ -51,6 +51,8 @@ scripts/object-layout.sh '<classes-or-jar>:<scala-library.jar>' 'zio.Promise' 'z
 
 Run on base build and on head build; diff output.
 
+- Size claim → three modes, name each in report: default · `JOL_JAVA_OPTS=-XX:+UseCompactObjectHeaders` (JDK 25+) · `JOL_JAVA_OPTS=-XX:-UseCompressedOops`. Saving in one mode can be 0 in another (freed bytes → padding).
+
 - Classpath must hold class + what it loads: zio classes or jar, `scala-library`, for Scala 3 also `scala3-library`.
 - Anonymous or nested class: find real name first, `ls <classes>/zio/internal | grep 'ZScheduler\$'` (workers are `ZScheduler$$anon$N`).
 - Script gives one object's layout. Retained size of whole structure (object + all it references) → JOL `GraphLayout.parseInstance(obj).totalSize()` in small scratch program on a built instance; state how instance was filled.

@@ -23,6 +23,7 @@ Quick scan:
 | an effect stored for later, work moved to worker fibers, a captured value turned into a lookup | S17 |
 | `size`, `sizeCompare`, `isEmpty`, `head` on an input in a method returning an effect | S18 |
 | a new `Int` counter or index per element, a size taken from an argument | S19, S4 |
+| a field added to, removed from or retyped in a `Serializable` class; a new field holding a helper object | S20 |
 
 In the test sketches, `subject`, `resource` and `op` stand for the code under review. Run each sketch on base and head.
 Terms: a *finalizer* is code that must run when an effect or scope ends. A *fiber* is ZIO's lightweight thread. The *run loop* is the interpreter that executes effect steps one by one. A *defect* is an unexpected error (`Cause.die`); a *failure* is a typed error (`Cause.fail`).
@@ -330,6 +331,18 @@ test("input is read when the effect runs, exactly once") {
 **Test recipe.** Run with the argument at `Int.MaxValue`. For a running counter, start it near its limit in a scratch copy and push a few elements through.
 **PRs.** [#8908](https://github.com/zio/zio/pull/8908), [#9054](https://github.com/zio/zio/pull/9054)
 
+### S20  Did the serialized form of a `Serializable` class change?
+**Asked when the diff.** adds, removes or retypes a field in a class that is `Serializable` (many zio data types are, `Chunk` among them), or stores a helper object in such a class.
+**What can go wrong.** A class without an explicit `serialVersionUID` gets one computed from its shape, fields included. Change a field and the id changes: bytes written by the old version no longer load in the new one (`InvalidClassException`). A new field whose type is not `Serializable` makes writing fail (`NotSerializableException`).
+**How to check by reading.** Does the class, or one it is nested in, declare `@SerialVersionUID`? If not, any field change changes the id. Is the type of every new field serializable?
+**Test recipe.** Three runs, in this order:
+1. Check first whether older releases could be read at all. Write an instance with an older release, read it with the base commit. If base already fails, the PR breaks nothing that worked: report as info, not as a finding.
+2. Write with base, read with head, and the other way round.
+3. Write and read with head alone (catches a new non-serializable field).
+`serialver -classpath <cp> <class>` prints the id on each side without a run.
+**Where it came up.** [#11821](https://github.com/zio/zio/pull/11821) removed a field from the primitive array chunks. The id changed, but step 1 showed that chunks written by two older releases already could not be read, so it was reported as info.
+**PRs.** [#11821](https://github.com/zio/zio/pull/11821)
+
 ## Differential test
 
 Run the old and new implementation on many random inputs and compare the result, the final state and the order of calls.
@@ -351,3 +364,4 @@ If a check turns up something that could harm users of a released version (work 
 - The diff is on a cold path and only changes how a value is computed, with the same laziness, errors and clean-up.
 - A ready `Exit` used only nested inside another effect.
 - `eq` on values whose static type is a concrete reference class with no value equality.
+- A changed serialized form (S20) when the base commit already cannot read what older releases wrote: info only.

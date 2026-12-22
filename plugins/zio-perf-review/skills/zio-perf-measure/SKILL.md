@@ -40,6 +40,8 @@ Run when `zio-perf-review` step 10 says so. Machine quiet? `cat /proc/loadavg` �
 
 Noisy machine: counts stay valid (B/op, bytecode counts, object sizes, call counts) → still measure those. Timings do not → wait, or skip timing and write "speed not measured: machine loaded (load X)". Skipping is allowed; guessing is not.
 
+Loaded, timing still needed (wait not possible): alternate base / head rounds (`jmh-ab.sh` does), ≥ 3 rounds per side, ≥ 3 forks each. Every head round on same side of every base round (ranges do not touch) → report **direction** as [fact], figures as "approximate, load X". Ranges touch or cross → "speed not measured". Never one base run then one head run: load drift looks like a result.
+
 1. **Find benchmark** → `references/benchmark-map.md`. None fits → write one (below).
 2. **Pick path.**
    - Full: `scripts/jmh-ab.sh <repo> <base> <head> '<regex>'`. Builds both with `CI_RELEASE_MODE=1`, alternates rounds, writes JSON. Needs ≥ 4 GB free; one sbt at a time. ~15–25 min per build.
@@ -68,10 +70,11 @@ Noisy machine: counts stay valid (B/op, bytecode counts, object sizes, call coun
 - Cover: each changed method · hit + miss branch · empty, 1, many · polymorphic call site when prod is.
 - Batch N ops per invocation when one op is < 100 ns; divide B/op by N in report.
 - PR adds benchmark → copy file into base too (`jmh-ab.sh --copy-bench`).
+- `bench-lint.py` clean → prints `no hits` line on stderr with file count; `0 benchmark files` = wrong path.
 
 ## Must not
 
-- Report speed from loaded machine. Trust one fork. Compare runs from different machines or JDKs.
+- Report exact speed figures from loaded machine (direction only, per rule above). Trust one fork. Compare runs from different machines or JDKs.
 - Turn overlap into "slightly faster".
 - Start sbt under 4 GB free; run two sbt; leave sbt up.
 - Call source-level allocation count measurement.
