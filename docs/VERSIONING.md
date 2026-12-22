@@ -19,7 +19,7 @@ This repo ships four things that change at different speeds, so each has its **o
 
 ## How a release happens (GitHub)
 
-1. Actions → **Release - prepare** → choose the component, enter `X.Y.Z`. It refuses a version whose tag already exists, runs the bump script, checks the files agree, and opens a PR on branch `release-<component>-X.Y.Z` titled `chore: release <component> X.Y.Z`.
+1. Actions → **Release - prepare** → choose the component, enter `X.Y.Z`. It refuses a version whose tag already exists, runs the bump script, checks the files agree, and opens a PR on branch `release-<component>-X.Y.Z` titled `chore: release <component> X.Y.Z`. For the first release of a new component, enter the version its files already carry: the PR then has one commit and no file change.
 2. Review and merge that PR (a human merges).
 3. **Release - publish** runs on the merge. It creates a **draft** GitHub release `<component>-vX.Y.Z` targeting the merge commit. Its notes list only commits that touched that component's paths since the previous tag of the same component.
 4. Edit the notes if wanted, then publish the draft. Publishing creates the tag.
