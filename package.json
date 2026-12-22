@@ -1,6 +1,6 @@
 {
   "name": "zio-skills",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Coding agent skills for building applications with ZIO, ZIO HTTP and ZIO Blocks",
   "type": "module",
   "main": ".opencode/plugins/zio-skills.js",
