@@ -1,0 +1,104 @@
+[
+ {
+  "benchmark": "zio.stm.TRefOpsBenchmarks.updateSome",
+  "mode": "thrpt",
+  "primaryMetric": {
+   "score": 0,
+   "scoreUnit": "ops/s",
+   "rawData": [
+    [
+     14500,
+     14450
+    ],
+    [
+     14520,
+     14480
+    ],
+    [
+     14490,
+     14510
+    ]
+   ]
+  },
+  "secondaryMetrics": {
+   "gc.alloc.rate.norm": {
+    "score": 0,
+    "scoreUnit": "B/op",
+    "rawData": [
+     [
+      353.2,
+      353.2
+     ],
+     [
+      353.3,
+      353.2
+     ],
+     [
+      353.2,
+      353.2
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "benchmark": "zio.stm.TRefOpsBenchmarks.modifySome",
+  "mode": "thrpt",
+  "primaryMetric": {
+   "score": 0,
+   "scoreUnit": "ops/s",
+   "rawData": [
+    [
+     13900,
+     14650
+    ],
+    [
+     14800,
+     14000
+    ],
+    [
+     14200,
+     14400
+    ]
+   ]
+  },
+  "secondaryMetrics": {
+   "gc.alloc.rate.norm": {
+    "score": 0,
+    "scoreUnit": "B/op",
+    "rawData": [
+     [
+      393.2,
+      393.2
+     ],
+     [
+      393.2,
+      393.3
+     ],
+     [
+      393.2,
+      393.2
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "benchmark": "zio.QueueBench.take",
+  "mode": "avgt",
+  "params": {
+   "size": "8"
+  },
+  "primaryMetric": {
+   "score": 0,
+   "scoreUnit": "ns/op",
+   "rawData": [
+    [
+     80.0,
+     81.0
+    ]
+   ]
+  },
+  "secondaryMetrics": {}
+ }
+]
