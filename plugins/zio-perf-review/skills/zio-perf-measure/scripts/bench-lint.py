@@ -90,11 +90,13 @@ def main(argv):
         sys.stdout.write(__doc__)
         return 2
     found = 0
+    checked = 0
     for path in scala_files(args):
         with open(path, encoding='utf-8', errors='replace') as f:
             src = strip_comments(f.read())
         if not BENCH.search(src):
             continue
+        checked += 1
         if listing:
             forks = ','.join(sorted(set(FORK.findall(src)))) or 'default'
             threads = ','.join(sorted(set(THREADS.findall(src)))) or 'default'
@@ -107,6 +109,9 @@ def main(argv):
                 continue
             found += 1
             print('%s:%d: %s: %s' % (path, line, code, msg))
+    if not listing and not found:
+        # stderr, so that stdout stays empty for scripts that test it
+        sys.stderr.write('bench-lint: %d benchmark file(s) checked, no hits\n' % checked)
     return 1 if found else 0
 
 
