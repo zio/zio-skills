@@ -15,7 +15,7 @@ Faster code that does something else = regression. History: merged ZIO optimizat
 
 ## Procedure
 
-1. Read `references/checks.md` quick-scan table. Map diff shapes → question ids S1–S19.
+1. Read `references/checks.md` quick-scan table. Map diff shapes → question ids S1–S20.
 2. Each matched question: do **How to check by reading**. Write answer + how checked.
 3. Question matched but cannot answer by reading → propose its test recipe in report.
 4. Who runs tests: High / Highest tier file (see `zio-perf-review` risk table) → write + run in scratch, base and head. Lower tiers → write the test in report as suggestion; run only if cheap.
@@ -46,6 +46,7 @@ Faster code that does something else = regression. History: merged ZIO optimizat
 | S17 | Does the work still run in the same fiber context? |
 | S18 | Is the input read once, and only when the effect runs? |
 | S19 | Can a new counter, index or size overflow? |
+| S20 | Serialized form of a `Serializable` class changed? |
 
 ## Running scratch tests
 
