@@ -9,7 +9,8 @@ fork results per label, then the change against the baseline and a verdict:
 
   better / worse   the score ranges (mean +- error) do not overlap and the change is above --noise
   inconclusive     the ranges overlap, or the change is below --noise (default 3 percent)
-  one fork         fewer than 2 fork results on a side: no verdict is given
+  too few forks    fewer than 3 fork results on a side: no verdict is given (the range from 2 forks is
+                   too wide to mean anything); the means are still printed
   unstable         the error on one side is more than half its mean: rerun with more forks
 
 "better" follows the direction of the metric: higher for thrpt, lower for avgt/sample/ss and for
@@ -146,8 +147,8 @@ def main(argv):
                 rows.append((label_name, metric, unit, '%s (n=%d)' % (fmt(bm), bn), label,
                              '%s (n=%d)' % (fmt(hm), hn), 'n/a', 'no allocation on either side'))
                 continue
-            if bn < 2 or hn < 2:
-                verdict = 'one fork'
+            if bn < 3 or hn < 3:
+                verdict = 'too few forks'
             elif (bm and be > abs(bm) / 2) or (hm and he > abs(hm) / 2):
                 verdict = 'unstable'
             else:

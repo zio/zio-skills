@@ -72,6 +72,8 @@ Technique with low merge share in history (scheduler 10/83, lock↔atomics 11/59
 - **Nit**: cold-path cost · missing "why" comment · benchmark hygiene.
 - **Info**: fine, worth knowing · cold-path optimization that is small, measured and no harder to read (accept it; do not ask for more).
 
+Bug that existed before the PR and the PR neither adds nor worsens: no severity, does not change verdict, goes in PRIVATE section only (public table may say "checked S<n>: unchanged by this PR"). Tell human.
+
 Behaviour change for the better (crash → correct result) is not a finding by itself; ask that the PR says so and tests it.
 
 Calibration: "no numbers" = request, never sole reason to reject. Most merged ZIO perf PRs carried none. Word it as ask.

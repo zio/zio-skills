@@ -30,6 +30,10 @@ Risk tier: <Highest | High | Medium | Lower>, because <files>.
 | Question (zio-perf-safety id) | Answer | How checked |
 |---|---|---|
 
+## Tests and mutation check
+- Scratch tests run (base / head, how many repeats, result). Or "none run" and why.
+- Mutations tried on the PR's tests: which were caught, which survived. Or "not run".
+
 ## Compatibility gates
 | Gate | pass / fail / not checked | How checked |
 |---|---|---|
@@ -49,8 +53,10 @@ Risk tier: <Highest | High | Medium | Lower>, because <files>.
 ## Measurements
 Flags: `<exact JMH command>`. Build: `CI_RELEASE_MODE=1`, Scala <version>.
 
-| Benchmark | Base | Each commit | Head | Change | Verdict |
-|---|---|---|---|---|---|
+| Benchmark, metric, Scala version | Base | Compared (commit or head) | Change | Verdict |
+|---|---|---|---|---|
+
+One row per commit measured and per Scala version; paste the `jmh-compare.py --md` table as is.
 
 "Verdict" is one of: better, worse, inconclusive (ranges overlap).
 
@@ -66,7 +72,7 @@ Flags: `<exact JMH command>`. Build: `CI_RELEASE_MODE=1`, Scala <version>.
 > Written by an LLM
 
 ## PRIVATE (do not post; do not commit)
-Findings that could harm users of a released version. Otherwise "Empty."
+Findings that could harm users of a released version, including a bug that was there before this PR. Otherwise "Empty."
 ```
 
 ## Rules for filling it

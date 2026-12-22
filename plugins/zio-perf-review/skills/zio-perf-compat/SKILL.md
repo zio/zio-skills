@@ -40,7 +40,7 @@ sbt -J-Xmx3g mimaChecks                               # CI runs exactly this; �
 ```
 
 - PR adds line to `MimaSettings.scala` → finding unless symbol truly unreachable by users. Ask why.
-- No sbt → reason from table, mark [estimate], say "MiMa not run".
+- No sbt → reason from table, mark [estimate], say "MiMa not run". Partial check without sbt: compile changed file against published jar (`scala-cli compile --dep dev.zio::zio:<v>`), then `javap -p` old and new class, diff member lists.
 - Prefer: new `private` member + old one kept and forwarding.
 
 ## Gate 2: every Scala version
@@ -62,7 +62,7 @@ Standard library gaps, 2.12: no `knownSize`, `sizeCompare`, `LazyList`, `scala.j
 
 Version-specific fix → `scala-2/` and `scala-3/` source dirs, not runtime check.
 
-Check: `sbt "++2.12.21; coreJVM/compile" "++3.3.9; coreJVM/compile"`, or `zio-perf-inspect` `bytecode-diff.sh --scala <v>` on model.
+Check: `sbt "++2.12.21; coreJVM/compile" "++3.3.9; coreJVM/compile"`. No sbt → `scala-cli compile -S <v> --dep dev.zio::zio:<v>` on changed file for each version, or `zio-perf-inspect` `bytecode-diff.sh --scala <v>` on model; say which.
 
 ## Gate 3: every platform
 

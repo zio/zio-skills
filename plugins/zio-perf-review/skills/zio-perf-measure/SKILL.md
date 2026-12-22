@@ -47,7 +47,7 @@ Noisy machine: counts stay valid (B/op, bytecode counts, object sizes, call coun
 3. **Per commit.** PR with several commits → run each commit as its own head.
 4. **Flags.** Default `-f 3 -wi 5 -i 5 -w 1 -r 1 -prof gc`. Allocation claim → 5 fork results per side or more; rounds add up (2 rounds × 3 forks = 6). Contention → add `-t 1`, `-t 4`, `-t max`.
 5. **Compare.** `python3 scripts/jmh-compare.py --md base=<files> head=<files>`.
-6. **Read verdict column.** `inconclusive` = say inconclusive. No percentage. `one fork` = no verdict. `unstable` = error above half the mean on one side: rerun with more forks.
+6. **Read verdict column.** `inconclusive` = say inconclusive. No percentage. `too few forks` (under 3 per side) = no verdict; means shown only as hint. `unstable` = error above half the mean on one side: rerun with more forks.
 7. **Report**: exact command, JDK, cores, load, Scala version, table. Raw JSON path.
 
 ## Reading results

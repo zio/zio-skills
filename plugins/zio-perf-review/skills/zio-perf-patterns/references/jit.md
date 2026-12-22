@@ -40,12 +40,12 @@ private[this] def makeService(): ScheduledThreadPoolExecutor = {  // after
 **PRs.** [#9770](https://github.com/zio/zio/pull/9770), [#9868](https://github.com/zio/zio/pull/9868), [#9404](https://github.com/zio/zio/pull/9404), [#9848](https://github.com/zio/zio/pull/9848)
 
 ### J5  Cheap checks in matches
-**Rule.** For the last case of a two-way match, use `case _` rather than `case None`. To match a case object, use a type test (`case _: Empty.type`) rather than `case Empty`. Check the JDK version before adding a type test against a trait.
-**Why.** `case Empty` calls `equals`, which can be costly when the class overrides it. A type test does not. Without a wildcard, the compiler still adds a failure branch, which grows the method. On JDKs before 23, a type test against a trait that is a *secondary supertype* (not on the superclass chain) scaled badly across threads, so the JDK version is part of the finding.
+**Rule.** For the last case of a two-way match, use `case _` rather than `case None`. To match a case object, use a singleton-type pattern (`case _: Empty.type`) rather than `case Empty`. Check the JDK version before adding a type test against a trait.
+**Why.** `case Empty` calls `equals`, which can be costly when the class overrides it. `case _: Empty.type` compiles to a reference comparison (`if_acmpne`, the same as `eq`), not to `instanceof` and not to `equals` (seen with `javap` on Scala 2.12, 2.13 and 3.3). Without a wildcard, the compiler still adds a failure branch, which grows the method. On JDKs before 23, a type test against a trait that is a *secondary supertype* (not on the superclass chain) scaled badly across threads, so the JDK version is part of the finding.
 **Before / after.** Suggested in review and adopted in #9853 (`core/shared/src/main/scala/zio/Cause.scala`):
 ```scala
 case Empty =>          // before: equals
-case (_: Empty.type)   // after: type test
+case (_: Empty.type)   // after: reference comparison
 ```
 As merged in #10371 (`core/shared/src/main/scala/zio/internal/FiberRuntime.scala`):
 ```scala
@@ -57,7 +57,7 @@ case _ =>                       // after
 **Confidence.** asserted.
 **Era.** current. The trait type-test point applies to JDK 22 and older only.
 **Risk.** A wildcard removes the compiler's exhaustiveness warning: a new subtype falls into it silently. Changing a class hierarchy to save a wrapper object can add a secondary-supertype test (kept as is in #9372).
-**Confirm.** `javap -c -p` (`equals` against `instanceof`), JMH with several threads for type tests.
+**Confirm.** `javap -c -p` (a call to `equals` against `if_acmpne` or `instanceof`), JMH with several threads for type tests.
 **PRs.** [#9853](https://github.com/zio/zio/pull/9853), [#10371](https://github.com/zio/zio/pull/10371), [#7396](https://github.com/zio/zio/pull/7396), [#9372](https://github.com/zio/zio/pull/9372), [#10082](https://github.com/zio/zio/pull/10082)
 
 For `x == null` checks see `false-alarms.md`. Do not flag them from this rule.
