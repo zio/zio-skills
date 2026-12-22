@@ -12,6 +12,7 @@ Terms: *hot path* is code that runs per effect, element or fiber. *Interface cal
 
 - `.nonEmpty` on a `Chunk` in a hot path: J3
 - A field or `def` typed as an interface when one concrete class is always used: J3, T08
+- A stored field replaced by a method that subclasses override (to save the field): J3, benchmark with several receiver types
 - `case None =>`, `case Empty =>` or a case-object match in a hot `match`: J5
 - `isInstanceOf[SomeTrait]` on a class that also extends another class: J5
 - `while (i < x.length)` or repeated reads of one field: J6
@@ -36,7 +37,8 @@ private[this] def makeService(): ScheduledThreadPoolExecutor = {  // after
 **Confidence.** asserted.
 **Era.** current.
 **Risk.** Narrowing or hiding a type that is visible outside can break binary compatibility (see T08). Adding overrides to widely used collection types was suspected, not shown, to make other dispatches slower (#9868). Safety question: compatibility.
-**Confirm.** `javap -c -p` (look for `invokeinterface` against `invokevirtual`), then JMH if a speed gain is claimed.
+**Field read turned into an overridden method.** Dropping a stored field and returning the value from a method that each subclass overrides saves memory (M1 in `footprint.md`), but the read becomes a call whose target depends on the receiver's class. The JIT inlines such a call when the call site has seen one or two classes; with three or more it makes a real virtual call. A benchmark that only ever uses one subclass cannot show this. Ask for, or run, the same benchmark with 1, 2, 3 and many receiver types at the same call site. In #11821 (open when this was written) the one-type benchmark showed only gains; a run mixing nine chunk classes at one `++` call site was about 20 to 25 percent slower than base, and a run with two classes showed no difference (timed on a loaded machine: direction clear, figures approximate).
+**Confirm.** `javap -c -p` (look for `invokeinterface` against `invokevirtual`), then JMH if a speed gain is claimed. For an overridden method that replaced a field: JMH with 1, 2, 3 and many receiver types.
 **PRs.** [#9770](https://github.com/zio/zio/pull/9770), [#9868](https://github.com/zio/zio/pull/9868), [#9404](https://github.com/zio/zio/pull/9404), [#9848](https://github.com/zio/zio/pull/9848)
 
 ### J5  Cheap checks in matches
