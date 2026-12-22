@@ -3,8 +3,8 @@
 set -uo pipefail
 cd "$(dirname "$0")/.."
 fail=0
-check() { # <name> <expected substring> <actual text>
-  if grep -qF -- "$2" <<<"$3"; then echo "ok   $1"; else echo "FAIL $1: expected '$2'"; echo "$3" | sed 's/^/     /'; fail=1; fi
+check() { # <name> <expected substring> <actual text>; runs of spaces are compared as one space
+  if grep -qF -- "$(tr -s ' ' <<<"$2")" <<<"$(tr -s ' ' <<<"$3")"; then echo "ok   $1"; else echo "FAIL $1: expected '$2'"; echo "$3" | sed 's/^/     /'; fail=1; fi
 }
 absent() { if grep -qF -- "$2" <<<"$3"; then echo "FAIL $1: unexpected '$2'"; fail=1; else echo "ok   $1"; fi; }
 
@@ -15,6 +15,7 @@ check "alloc improvement is 'better'"      "-6.4%   better" "$out"
 check "overlapping throughput"             "-0.8%   inconclusive" "$out"
 check "change below noise is inconclusive" "+2.9%   inconclusive" "$out"
 check "single fork gets no verdict"        "one fork" "$out"
+check "huge error is unstable"            "unstable" "$out"
 check "params are shown"                   "QueueBench.take [size=8]" "$out"
 out="$(python3 -I jmh-compare.py --md --metric alloc base=tests/fixtures/base.json head=tests/fixtures/head.json)"
 check "markdown table"                     "| benchmark | metric |" "$out"

@@ -173,7 +173,7 @@ For maintainers and contributors of [zio/zio](https://github.com/zio/zio). Start
 - **`zio-perf-measure`** — Judge benchmark evidence, or measure base against head with JMH (scripts for a two-commit A/B run and for comparing results)
 - **`zio-perf-inspect`** — Look below the source: bytecode, object layout, JIT inlining, JFR
 - **`zio-perf-compat`** — Binary compatibility, Scala 2.12 / 2.13 / 3, JVM / JS / Native, compile time, changed defaults
-- **`zio-perf-safety`** — Fifteen questions that find a behaviour change inside an optimization, with test recipes
+- **`zio-perf-safety`** — Nineteen questions that find a behaviour change inside an optimization, with test recipes
 
 ### Writing Style Rules Split
 

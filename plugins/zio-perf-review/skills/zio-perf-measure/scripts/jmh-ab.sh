@@ -101,7 +101,7 @@ build base "$base_sha"
 for r in $(seq 1 "$rounds"); do
   for label in base head; do
     # shellcheck disable=SC2086
-    run java -jar "$work/$label.jar" "$regex" $jmh -foe true -rf json -rff "$work/$label-r$r.json" -o "$work/$label-r$r.txt"
+    run java -Djmh.ignoreLock=true -jar "$work/$label.jar" "$regex" $jmh -foe true -rf json -rff "$work/$label-r$r.json" -o "$work/$label-r$r.txt"
   done
 done
 echo "loadavg at end: $(cut -d' ' -f1-3 /proc/loadavg 2>/dev/null || echo ?)" >> "$work/run-info.txt"

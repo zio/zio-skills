@@ -100,5 +100,24 @@
    ]
   },
   "secondaryMetrics": {}
+ },
+ {
+  "benchmark": "zio.Wild.run",
+  "mode": "thrpt",
+  "primaryMetric": {
+   "score": 0,
+   "scoreUnit": "ops/s",
+   "rawData": [
+    [
+     9000,
+     100
+    ],
+    [
+     20000,
+     300
+    ]
+   ]
+  },
+  "secondaryMetrics": {}
  }
 ]

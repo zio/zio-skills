@@ -17,7 +17,10 @@
 # release build of the core module on Scala 2.13. On Scala 3 no optimizer flags are passed.
 # Limits: only the copied files are rebuilt, so a change that needs other zio files recompiled
 # (a changed signature, an inlined method used elsewhere) needs the sbt path (jmh-ab.sh).
+# A variant directory may also hold a small model (old and new method bodies side by side) when the
+# real file does not compile alone. Helper files a benchmark imports (zio.BenchmarkUtil) must be copied in.
 # Memory: scala-cli runs with --server=false and -Xmx512m; forks get -Xmx512m.
+# scala-cli takes the JVM option as two arguments: `-J -Xmx512m`, not `-J-Xmx512m`.
 set -euo pipefail
 
 cmd="${1:-}"; [[ -n "$cmd" ]] || { sed -n '2,22p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
@@ -59,7 +62,7 @@ case "$cmd" in
     dir="$(cd "$1" && pwd)"; regex="$2"; out="$3"; shift 3
     args=("$@"); [[ ${#args[@]} -gt 0 ]] || args=(-f 3 -wi 5 -i 5 -w 1 -r 1 -prof gc)
     [[ -f "$dir/cp.txt" ]] || { echo "run 'build $dir' first" >&2; exit 2; }
-    java -Xmx128m -cp "$(cat "$dir/cp.txt")" org.openjdk.jmh.Main "$regex" "${args[@]}" \
+    java -Djmh.ignoreLock=true -Xmx128m -cp "$(cat "$dir/cp.txt")" org.openjdk.jmh.Main "$regex" "${args[@]}" \
       -jvmArgs -Xmx512m -foe true -rf json -rff "$out"
     ;;
   *) echo "unknown command: $cmd" >&2; exit 2 ;;

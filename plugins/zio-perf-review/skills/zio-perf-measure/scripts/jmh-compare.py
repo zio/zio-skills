@@ -10,6 +10,7 @@ fork results per label, then the change against the baseline and a verdict:
   better / worse   the score ranges (mean +- error) do not overlap and the change is above --noise
   inconclusive     the ranges overlap, or the change is below --noise (default 3 percent)
   one fork         fewer than 2 fork results on a side: no verdict is given
+  unstable         the error on one side is more than half its mean: rerun with more forks
 
 "better" follows the direction of the metric: higher for thrpt, lower for avgt/sample/ss and for
 gc.alloc.rate.norm (bytes per operation).
@@ -147,6 +148,8 @@ def main(argv):
                 continue
             if bn < 2 or hn < 2:
                 verdict = 'one fork'
+            elif (bm and be > abs(bm) / 2) or (hm and he > abs(hm) / 2):
+                verdict = 'unstable'
             else:
                 overlap = not (bm + be < hm - he or hm + he < bm - be)
                 if overlap or abs(change) < noise:

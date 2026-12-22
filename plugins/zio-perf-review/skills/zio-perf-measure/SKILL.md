@@ -36,16 +36,18 @@ No evidence at all: hot path → ask (should fix). Cold path → do not ask.
 
 ## Job B: measure
 
-Run when `zio-perf-review` step 10 says so. Machine quiet? `cat /proc/loadavg` → load > 1 per 4 cores: wait or say "noisy" in report.
+Run when `zio-perf-review` step 10 says so. Machine quiet? `cat /proc/loadavg` → load > 1 per 4 cores = noisy.
+
+Noisy machine: counts stay valid (B/op, bytecode counts, object sizes, call counts) → still measure those. Timings do not → wait, or skip timing and write "speed not measured: machine loaded (load X)". Skipping is allowed; guessing is not.
 
 1. **Find benchmark** → `references/benchmark-map.md`. None fits → write one (below).
 2. **Pick path.**
    - Full: `scripts/jmh-ab.sh <repo> <base> <head> '<regex>'`. Builds both with `CI_RELEASE_MODE=1`, alternates rounds, writes JSON. Needs ≥ 4 GB free; one sbt at a time. ~15–25 min per build.
    - Light: `scripts/jmh-light.sh`. scala-cli + published zio + changed file copied in. No sbt. Use when memory short or change sits in 1–2 files. Limits in script header.
 3. **Per commit.** PR with several commits → run each commit as its own head.
-4. **Flags.** Default `-f 3 -wi 5 -i 5 -w 1 -r 1 -prof gc`. Allocation claim → `-f 5`. Contention → add `-t 1`, `-t 4`, `-t max`.
+4. **Flags.** Default `-f 3 -wi 5 -i 5 -w 1 -r 1 -prof gc`. Allocation claim → 5 fork results per side or more; rounds add up (2 rounds × 3 forks = 6). Contention → add `-t 1`, `-t 4`, `-t max`.
 5. **Compare.** `python3 scripts/jmh-compare.py --md base=<files> head=<files>`.
-6. **Read verdict column.** `inconclusive` = say inconclusive. No percentage. `one fork` = no verdict.
+6. **Read verdict column.** `inconclusive` = say inconclusive. No percentage. `one fork` = no verdict. `unstable` = error above half the mean on one side: rerun with more forks.
 7. **Report**: exact command, JDK, cores, load, Scala version, table. Raw JSON path.
 
 ## Reading results
@@ -60,6 +62,8 @@ Run when `zio-perf-review` step 10 says so. Machine quiet? `cat /proc/loadavg` �
 ## Writing a benchmark
 
 - Put in matching package under `benchmarks/src/main/scala/zio/`. `@State(Scope.Thread)`, return result or use `Blackhole`.
+- Light path: benchmark importing `zio.BenchmarkUtil` or other helpers from `benchmarks/` → copy helper file into variant dir too. Changed file importing `scala.collection.compat` → `build --dep org.scala-lang.modules::scala-collection-compat:2.13.0`.
+- JMH refuses to start while another JMH holds its lock ("another JMH instance might be running"). Scripts pass `-Djmh.ignoreLock=true`; two runs at once still disturb each other's timings.
 - `import zio._` clashes with JMH `Scope` → import names, or `org.openjdk.jmh.annotations.{Scope => JScope}`.
 - Cover: each changed method · hit + miss branch · empty, 1, many · polymorphic call site when prod is.
 - Batch N ops per invocation when one op is < 100 ns; divide B/op by N in report.
