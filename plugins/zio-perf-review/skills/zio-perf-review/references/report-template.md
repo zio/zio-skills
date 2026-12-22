@@ -6,7 +6,7 @@ not measured, **[opinion]** judgement.
 ```markdown
 # Performance review: zio/zio#<n> "<title>"
 
-- Head `<sha>`, merge-base `<sha>` with `series/2.x`. Date. Nothing posted on GitHub.
+- Head `<sha>`, merge-base `<sha>` with `series/2.x` (or "not given: reviewed from a diff file"). Date. Nothing posted on GitHub.
 - Machine: JDK <version>, <cores> cores, load average <x> when measuring. "Not measured" if no run.
 - Marks: [fact] [estimate] [opinion].
 
@@ -30,12 +30,20 @@ Risk tier: <Highest | High | Medium | Lower>, because <files>.
 | Question (zio-perf-safety id) | Answer | How checked |
 |---|---|---|
 
+## Compatibility gates
+| Gate | pass / fail / not checked | How checked |
+|---|---|---|
+| Binary compatibility | | |
+| Scala 2.12 / 2.13 / 3 | | |
+| JVM / JS / Native | | |
+| Compile time, defaults | | |
+
 ## Findings, most severe first
 ### F1 (<blocking | should fix | nit | info>): <one line>
 - Where: `path:line` on the PR head.
 - What: ...
 - Evidence: ... [fact | estimate]
-- Rule: <id from zio-perf-patterns, e.g. A4> (confidence: <measured | asserted | judgement call>)
+- Rule: <pattern id such as A4, or safety id such as S6, or compat gate> (confidence: <measured | asserted | judgement call>)
 - Suggested fix: ... [opinion]
 
 ## Measurements
@@ -67,4 +75,6 @@ Findings that could harm users of a released version. Otherwise "Empty."
 - A finding from a pattern match alone is [estimate] until `javap`, `-prof gc` or JOL confirms it.
 - Numbers from the PR body are "PR reports ...". Numbers of your own carry the command that produced them.
 - Two ranges that overlap → "inconclusive". No percentage.
+- No length limit on the report. When space is short, cut prose, never a section or a table row.
+- "Earlier attempts" not searched (no network, or told not to) → write "not searched" and why.
 - Keep the suggested comment under about 150 words: what was checked, the one or two things asked for, nits as a list.
