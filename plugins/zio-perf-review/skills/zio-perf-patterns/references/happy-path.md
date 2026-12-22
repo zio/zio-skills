@@ -84,23 +84,22 @@ For stack-trace-free control exceptions: No merged example found.
 
 **Why.** The general code allocates iterators, builders, atomics or fibers and adds run-loop steps.
 
-**Before / after.** From [#10404](https://github.com/zio/zio/pull/10404) (`core/shared/src/main/scala/zio/ZIO.scala`, `foreach`). "Before" ran the loop for every size.
+**Before / after.** From [#11813](https://github.com/zio/zio/pull/11813) (`core/shared/src/main/scala/zio/Queue.scala`, `take`). "Before" read the fiber id and built a promise before looking at the queue. "After" polls first and builds the waiting machinery only when the queue is empty.
 
 ```scala
-in.sizeCompare(1) match {
-  case -1 => ZIO.succeed(bf.fromSpecific(in)(Nil))
-  case 0  => ZIO.suspendSucceed(f(in.head).map(b => (bf.newBuilder(in) += b).result()))
-  case _ =>
+queue.poll(null.asInstanceOf[A]) match {
+  case null =>
+    ZIO.fiberIdWith { fiberId =>
 ```
 
-`sizeCompare(1)` does not walk the whole collection, unlike `size`.
+For collections, `knownSize` is the only size test that never touches elements. `isEmpty`, `sizeCompare` and `head` may take an iterator, which consumes a single-pass `Iterable` and forces a lazy one. Do the test inside the effect, on the iterator the general path will use (safety question S18).
 
 **Support.** 16 comments / 15 PRs (strong).
 **Confidence.** asserted.
 **Era.** current.
-**Risk.** See T11 below. Also: an empty-case branch that returns a ready value from a public method can make lazy work eager (`allocation.md`, A1).
-**Confirm.** Tests for empty, one and many; a JMH run for each size.
-**PRs.** [#10404](https://github.com/zio/zio/pull/10404).
+**Risk.** See T11 below. Also: an empty-case branch that returns a ready value from a public method can make lazy work eager (`allocation.md`, A1). A size test done when the effect is built fixes the branch too early, and one that reads elements changes what the general path sees (S18).
+**Confirm.** Tests for empty, one and many, for a collection changed between building and running the effect, and for a single-pass `Iterable`; a JMH run for each size.
+**PRs.** [#11813](https://github.com/zio/zio/pull/11813).
 
 ## T11  Fast paths: two known risks
 

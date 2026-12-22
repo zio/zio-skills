@@ -82,7 +82,7 @@ In the run loop the same shape is `if (RuntimeFlags.opSupervision(_runtimeFlags)
 
 ### L2  Lazy for users, strict inside
 **Rule.** A public method that returns an effect does nothing until the effect runs. Inside an effect that is already suspended, use ready values (`Exit.succeed`, `ZIO.successFn`, `Exit.unit`) and strict parameters.
-**Why.** `ZIO.succeed(v)` allocates a `Sync` node and a thunk, and a by-name argument allocates a closure when it captures something. `Exit.succeed(v)` is already a value.
+**Why.** `ZIO.succeed(v)` allocates a `Sync` node. Its by-name argument also allocates a closure when it captures something; one that captures nothing is a cached instance. `Exit.succeed(v)` is already a value.
 **Before / after.** From [#8961](https://github.com/zio/zio/pull/8961) (`core/shared/src/main/scala/zio/ZIO.scala`): the value is already computed when the lambda runs.
 ```scala
 // before
