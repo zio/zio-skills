@@ -15,6 +15,7 @@
 #
 # Defaults: --zio 2.1.28, --scala 2.13.18. The compiler gets the same optimizer flags as a zio
 # release build of the core module on Scala 2.13. On Scala 3 no optimizer flags are passed.
+# The optimizer inlines only from `scala.**` and `zio.**`, so a model belongs in a `zio` package.
 # Limits: only the copied files are rebuilt, so a change that needs other zio files recompiled
 # (a changed signature, an inlined method used elsewhere) needs the sbt path (jmh-ab.sh).
 # A variant directory may also hold a small model (old and new method bodies side by side) when the

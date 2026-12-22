@@ -18,7 +18,8 @@
 #   fields         declared in the classes (instance fields make every object bigger)
 # then a unified diff of the disassembly (constant-pool indices removed), limited to --method when given.
 #
-# --opt adds the optimizer flags of a zio release build on Scala 2.13.
+# --opt adds the optimizer flags of a zio release build on Scala 2.13. They inline only from `scala.**`
+# and `zio.**`: put model code in a `zio` package (`package zio.model`) to have it inlined like the real code.
 # This shows what the compiler wrote, not what the JIT runs: an allocation seen here may still be
 # removed by escape analysis. Use a JMH run with -prof gc to confirm.
 set -euo pipefail

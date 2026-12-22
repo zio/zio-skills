@@ -70,6 +70,9 @@ Safety question: *was `==` replaced by `eq`, and can the type be a boxed primiti
 
 ## When NOT to flag
 
+- A boxed `Boolean`: `BoxesRunTime.boxToBoolean` returns the shared `Boolean.TRUE` or `Boolean.FALSE`, so it never allocates. The same holds for `Byte`, and for `Int`, `Short`, `Long` and `Char` values in the small cached range. The call still costs an indirection.
+- "Add `@specialized`" as the fix when the value then passes through a tuple, an `Option` or `PartialFunction#applyOrElse`: those take references, so the box moves rather than disappears. Check the bytecode of the specialized method first.
+
 - `Function0[Boolean]`, `Double => Unit` and value classes outside generic code (see `false-alarms.md`).
 - Scala.js: a `Double` is a JavaScript number there, so it is not boxed (asserted in [#10709](https://github.com/zio/zio/pull/10709), not measured). The JVM build may still box.
 - A value that is already boxed, for example an element of a generic `Iterable[A]`.
