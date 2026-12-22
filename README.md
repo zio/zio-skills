@@ -2,16 +2,17 @@
 
 Teaching coding agents (Claude Code, Cursor, Codex, Gemini, OpenCode) how to build and document ZIO applications.
 
-This marketplace currently ships two plugins:
+This marketplace currently ships three plugins:
 
 - **`zio-skills`** — Build ZIO, ZIO HTTP and ZIO Blocks applications: up-to-date documentation lookup, and a compile check before the agent shows its code.
 - **`documentation`** — Write high-quality documentation for ZIO libraries (reference pages, how-to guides, tutorials, mdoc conventions, writing-style enforcement).
+- **`zio-perf-review`** — Review zio/zio pull requests for performance: cost, proof, compatibility, and what the speed-up may have broken.
 
 ## Installation
 
 ### Claude Code
 
-First, add the marketplace, then install one or both plugins:
+First, add the marketplace, then install the plugins you need:
 
 ```bash
 claude plugin marketplace add zio/zio-skills
@@ -21,6 +22,9 @@ claude plugin install zio-skills@ziogenetics
 
 # write documentation for ZIO libraries
 claude plugin install documentation@ziogenetics
+
+# review zio/zio pull requests for performance
+claude plugin install zio-perf-review@ziogenetics
 ```
 
 Then invoke a skill in Claude Code:
@@ -159,6 +163,17 @@ Quality checks:
 - **`docs-data-type-list-members`** — Extract public members from a Scala type
 - **`docs-garden`** — Tend an existing docs section: run every check in a fixed order (drift from source, stale pins, links, sidebar and index sync, diagrams), write one ranked report with evidence, then fix the findings you pick in one PR
 - **`docs-skill-retrospection`** — Improve a docs-* skill from execution feedback
+
+### Performance review (`zio-perf-review` plugin)
+
+For maintainers and contributors of [zio/zio](https://github.com/zio/zio). Start with `/zio-perf-review <PR number>`; it calls the others as needed. The skills write a report and a suggested comment. They never post to GitHub.
+
+- **`zio-perf-review`** — Entry point: hot or cold, risk by file, claims table, findings by severity, report
+- **`zio-perf-patterns`** — Catalogue of cost rules (run loop, allocation, closures, boxing, footprint, collections, contention, streams, STM), each with a real before/after, its risk and how to confirm it
+- **`zio-perf-measure`** — Judge benchmark evidence, or measure base against head with JMH (scripts for a two-commit A/B run and for comparing results)
+- **`zio-perf-inspect`** — Look below the source: bytecode, object layout, JIT inlining, JFR
+- **`zio-perf-compat`** — Binary compatibility, Scala 2.12 / 2.13 / 3, JVM / JS / Native, compile time, changed defaults
+- **`zio-perf-safety`** — Nineteen questions that find a behaviour change inside an optimization, with test recipes
 
 ### Writing Style Rules Split
 
