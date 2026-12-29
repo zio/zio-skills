@@ -78,6 +78,10 @@ The verdict is advice. Posted reviews default to a plain comment; approve or req
 - **Medium**: likely problem not yet shown by a run; missing test for a changed branch; missing docs for changed public behaviour; a claim in the body that does not hold but harms nothing.
 - **Minor**: naming, comment that would stop a future "simplification", small clean-up, style against neighbouring code.
 
+A mutation that survives:
+- You can write a program where mutant and PR differ → run it. It shows a missing test (**Medium**) or, when the mutant is the correct one, a defect.
+- You cannot find any such program → the mutant is equivalent. Not a defect and not a missing test. At most one **Minor** note that the tests do not separate the two forms, marked [estimate], with what you tried. Say "no program found where they differ", never "they are the same".
+
 Not findings: taste; anything a formatter fixes; "add a benchmark" on a cold path; a problem that existed before the PR (→ PRIVATE section, rules §3).
 
 ## Head moved (re-review)
