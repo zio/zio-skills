@@ -31,6 +31,15 @@
       "author": {
         "name": "zio"
       }
+    },
+    {
+      "name": "zio-maintainer",
+      "description": "Coding agent skills for maintainers of the zio GitHub organization: review pull requests, show and post approved review comments, watch CI, check and publish releases. Every skill writes a report or a draft; a human approves anything public.",
+      "version": "0.1.0",
+      "source": "./plugins/zio-maintainer",
+      "author": {
+        "name": "zio"
+      }
     }
   ]
 }

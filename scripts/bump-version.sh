@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # Set the version of ONE component in every file that carries it.
-# Usage: scripts/bump-version.sh <zio-skills|documentation|zio-perf-review|flowrite> X.Y.Z
+# Usage: scripts/bump-version.sh <zio-skills|documentation|zio-perf-review|zio-maintainer|flowrite> X.Y.Z
 # See docs/VERSIONING.md for the rule.
 set -euo pipefail
 
 component="${1:-}"
 version="${2:-}"
-if [[ ! "$component" =~ ^(zio-skills|documentation|zio-perf-review|flowrite)$ ]] || [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-  echo "Usage: $0 <zio-skills|documentation|zio-perf-review|flowrite> X.Y.Z" >&2
+if [[ ! "$component" =~ ^(zio-skills|documentation|zio-perf-review|zio-maintainer|flowrite)$ ]] || [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+  echo "Usage: $0 <zio-skills|documentation|zio-perf-review|zio-maintainer|flowrite> X.Y.Z" >&2
   exit 1
 fi
 
@@ -38,6 +38,10 @@ case "$component" in
   zio-perf-review)
     set_json_version plugins/zio-perf-review/.claude-plugin/plugin.json ".version = \"$version\""
     set_json_version .claude-plugin/marketplace.json "(.plugins[] | select(.name == \"zio-perf-review\") | .version) = \"$version\""
+    ;;
+  zio-maintainer)
+    set_json_version plugins/zio-maintainer/.claude-plugin/plugin.json ".version = \"$version\""
+    set_json_version .claude-plugin/marketplace.json "(.plugins[] | select(.name == \"zio-maintainer\") | .version) = \"$version\""
     ;;
   flowrite)
     set_package_version flowrite/package.json
