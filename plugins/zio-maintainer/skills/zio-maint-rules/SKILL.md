@@ -60,7 +60,7 @@ A bug that existed before the PR and that the PR neither adds nor worsens: PRIVA
 Applies to every review, comment and issue.
 
 - Written in the agent's voice, never the maintainer's. No opening header, no greeting, no praise-only comment.
-- Each review comment starts with exactly one bold label:
+- Each **line comment** starts with exactly one bold label (the review summary carries none; it states the overall result):
   - `**Important:**` resolve before merge.
   - `**Medium:**` worth doing in this PR, not a blocker.
   - `**Minor:**` optional.
@@ -69,6 +69,7 @@ Applies to every review, comment and issue.
 - Short. Plain words. State what was run and what was not.
 - Surprising library behaviour → describe it as a fact. Not "bug", "known issue", "will be fixed", "workaround", unless a filed issue is linked.
 - A small obvious fix → a ` ```suggestion ` block that replaces exactly the commented lines, plus what was not tested.
+- Every point is Minor, or belongs to no changed line → post the summary alone, with the points as a short list in it. Do not force a point onto a nearby line.
 - One review per PR head commit. Never a second review on the same commit; never a comment on a draft PR unless asked.
 - Before posting: someone already said it → drop the point.
 

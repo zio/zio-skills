@@ -80,6 +80,7 @@ Security-like findings, pre-existing bugs, anything not for public text. "none" 
 ```
 
 Rules:
+- Summary-only form: when every point is Minor or off the diff, the section holds the summary (points as a short list inside it) and the line "No line comments: <why>". The summary has no severity label.
 - "Posted on GitHub" is updated by `zio-maint-post-review` with the review URL and verdict.
 - The draft comments in the report are the text the maintainer approves. Change one → it must be shown again.
 - The PRIVATE section never goes into a draft, a message to another session beyond one `[URGENT] SECURITY` line, or a pushed file.
