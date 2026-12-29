@@ -27,6 +27,12 @@ After writing, verify every item on this checklist:
 - [ ] Run `sbt "docs/mdoc --in docs/guides/<tutorial-id>.md --out website/docs/guides/<tutorial-id>.md"` and confirm zero `[error]` lines (this is mandatory before claiming the tutorial is done). Note the path: tutorials live in `docs/guides/`, not `docs/tutorials/` — this checklist previously disagreed with SKILL.md's own file-location instructions on this.
 - [ ] "Putting It Together" matches the page shape: present only on a `one-program` tutorial, as prose naming every difference from the sections plus an EMPTY `scala mdoc:embed:<path-to-CompleteExample.scala>` block (or the project's `SourceFile.print` equivalent); absent on a `recipes` tutorial
 
+## Exercises (only when the tutorial has them)
+
+- [ ] Each exercise is a bold label, not a heading, and each solution is collapsed in `<details>`
+- [ ] Each solution compiles under mdoc and uses only APIs that earlier sections teach
+- [ ] Every prediction and output that the page states comes from a real run of the solution
+
 ## Companion Examples
 
 - [ ] The companion examples and their embeds pass every item of the `docs-examples` "Checklist"

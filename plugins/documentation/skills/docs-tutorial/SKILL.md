@@ -117,6 +117,7 @@ Based on your research answers, design the tutorial's section structure before w
    - Minimal working code block (annotated line-by-line)
    - Output or result showing it worked
    - Runnable block (when `docs-examples` calls for one)
+   - Exercise (off by default; only when the user asks, see "Exercises")
    - No branching, no "alternatively"
 
 4. Putting It Together (only for page shape `one-program`)
@@ -314,6 +315,29 @@ A concept section gets a collapsible runnable block only when `docs-examples` "E
 Page" calls for one — never for a file that only wraps the section's snippet. The block ends its
 section; never collect blocks in a separate section.
 
+#### Exercises
+
+Off by default: write exercises only when the user asks for them. An example is finished code that
+the author shows the reader; an exercise is a task that the reader attempts before looking at the
+answer. Put at most one exercise at the end of a concept section, so the reader changes or predicts
+something instead of only reading.
+
+- **Label, not heading**: write `**Exercise N: Short Title**` as a bold paragraph. A `###` heading per
+  exercise violates `docs-writing-style` rule 13 (no lone subheaders).
+- **Task first**: one short paragraph that says what to change or predict. A prediction exercise asks
+  for the prediction before the check.
+- **Solution collapsed**: put the solution in `<details>` with `<summary>Solution</summary>`, a blank
+  line after `<summary>` and a blank line before `</details>`, so the reader opens it only after trying.
+- **Solution is real code**: each solution is an `mdoc:compile-only` block that passes the mdoc
+  compile in Step 5, introduced by a sentence ending in `:` (`docs-writing-style` rule 15).
+- **Only what the reader has learned**: a solution may use only types and methods taught in earlier
+  sections. If it needs a later one, change the exercise.
+- **Run it before you write it**: run every solution (scala-cli, at least twice) and state only the
+  numbers and output you saw. Run each "predict" exercise first, because a plausible prediction can
+  be wrong (a counter that passes its total never hangs).
+- **Say so up front**: add one sentence to the introduction, after "We recommend reading from top to
+  bottom", naming the sections that end with an exercise and saying that the solutions are collapsed.
+
 #### Running the Examples
 
 The short pointer from `docs-examples` "Embedding in the Page" — no re-embedded code.
@@ -443,6 +467,9 @@ Bounded rounds, same discipline: after `docs-fixer` returns, re-run mdoc, then d
 fact-check to `docs-reviewer` once more — that confirming round is what records the tutorial as
 clean. Genuinely new drifts in a confirming round earn another (delegate those to `docs-fixer` too),
 up to 3 total; a round repeating the same drifts ends it.
+
+If the tutorial has exercises, also run each solution and confirm that every prediction and output
+the page states matches a real run — the fact-check agent cannot run code for you.
 
 ---
 
