@@ -80,7 +80,16 @@ Not findings: taste; anything a formatter fixes; "add a benchmark" on a cold pat
 
 ## Head moved (re-review)
 
-Do not start over. Diff old head..new head. Add a section at the top: `## UPDATE <date>: new head <sha>` with a table (old finding → fixed / still there / changed), new findings, new verdict. Re-run only what the new commits touch. State that the earlier draft comments are stale.
+Do not start over. Add a section at the top: `## UPDATE <date>: new head <sha>` with a table (old finding → fixed / still there / changed), new findings, new verdict. Re-run only what the new commits touch. State that the earlier draft comments are stale.
+
+What changed since the reviewed commit:
+
+- No merge of the base branch in between → `git diff <old head> <new head>`.
+- The new head contains a merge of the base branch → that diff also shows everybody else's changes. Instead:
+  1. `git log --oneline --no-merges <new merge-base>..HEAD` → the PR's own commits; the ones after the old head are new.
+  2. `git diff <old head> <last new non-merge commit> -- <the PR's files>` → what the author changed.
+  3. `git diff <new merge-base> HEAD` → the whole PR as it stands now; the verdict is about this, not about step 2.
+  A line that differs between step 2 and step 3 came in through the merge: read it, it can change what the author's line does.
 
 ## Stacked PR
 
