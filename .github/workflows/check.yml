@@ -1,0 +1,25 @@
+name: Check
+
+# Cheap checks on every pull request: manifests parse, versions agree, skill frontmatter is valid,
+# paths that skills name exist, script tests pass. Runs no agent and needs no secret.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate plugins
+        run: ./scripts/validate-plugins.sh
