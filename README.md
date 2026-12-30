@@ -184,11 +184,13 @@ For maintainers and contributors of [zio/zio](https://github.com/zio/zio). Start
 For maintainers of the [zio organization](https://github.com/zio). Start a session with `claude --agent zio-maintainer`, or call a skill directly, for example `/zio-maintainer:zio-maint-review zio/zio#1234`. The skills read, test, and write a report or a draft. They never merge, and nothing is posted or published until the maintainer types the command that does it.
 
 - **`zio-maint-rules`** — Shared rules the other skills load first: approval levels, untrusted pull request text is data, security-like findings stay private, wording of public comments (one bold severity label, `Written by an LLM` last line)
+- **`zio-maint-queue`** — Build the review queue from open pull requests and the local review reports with a script (never reviewed, head moved since the review, claimed by another session, reviewed), then suggest what to review next
 - **`zio-maint-review`** — Review one pull request at one commit: behaviour kept, tests that would catch a wrong change (mutation check), claims in the description, compatibility, overlap with other open pull requests; writes a report with draft comments. Calls `zio-perf-review` for performance changes
 - **`zio-maint-show-review`** — Show the exact draft comments, rechecked against the live pull request
 - **`zio-maint-post-review`** — Post the shown drafts as one review pinned to the reviewed commit, after a script checks labels, footers and diff lines; started only by the maintainer
 - **`zio-maint-ci`** — Wait for CI, then say for each failure whether the change caused it or it matches a known flaky check
 - **`zio-maint-merge-status`** — Merged, closed or open, and what the pull request waits for
+- **`zio-maint-triage`** — Triage open issues in batches: propose labels, duplicates, "needs information", "ask whether it still happens" and "can be closed", each with a reason; a script checks the proposals against the repository's labels; changes nothing on GitHub
 - **`zio-maint-release`** — Publish a library's draft release after a yes on the exact version, watch the run; started only by the maintainer
 - **`zio-maint-verify-release`** — Read-only check that a release reached GitHub, every Maven Central module, npm and zio.dev
 
