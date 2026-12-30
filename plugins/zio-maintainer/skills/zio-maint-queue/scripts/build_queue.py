@@ -18,7 +18,7 @@ import subprocess
 import sys
 import time
 
-COLUMNS = ["repo", "number", "state", "kind", "ci", "head", "created", "updated", "size",
+COLUMNS = ["repo", "number", "state", "kind", "ci", "merge", "mine", "head", "created", "updated", "size",
            "author", "decision", "reviewed_head", "report", "verdict", "posted", "note", "title"]
 # Order in which a maintainer should look at rows. Within a state: oldest first.
 STATE_ORDER = ["re-review", "queued", "claimed", "reviewed"]
@@ -35,7 +35,7 @@ query($q: String!, $cursor: String) {
     nodes {
       ... on PullRequest {
         number title isDraft createdAt updatedAt additions deletions changedFiles
-        headRefOid baseRefName reviewDecision
+        headRefOid baseRefName reviewDecision mergeable
         author { login __typename }
         repository { nameWithOwner }
         files(first: 50) { nodes { path } }
@@ -117,6 +117,10 @@ def kind_of(node):
 ROLLUP = {"SUCCESS": "pass", "FAILURE": "fail", "ERROR": "fail", "PENDING": "pending", "EXPECTED": "pending"}
 CHECK_FAILED = {"FAILURE", "TIMED_OUT", "ACTION_REQUIRED", "STARTUP_FAILURE", "ERROR"}
 CHECK_FINE = {"SUCCESS", "NEUTRAL", "SKIPPED"}
+
+
+# GitHub computes this lazily: the first read of a pull request often says UNKNOWN.
+MERGE = {"MERGEABLE": "clean", "CONFLICTING": "conflict"}
 
 
 def ci_of(node):
@@ -237,6 +241,8 @@ def build_rows(nodes, viewer, reports, claims, notes, include_bots, base_dir):
         if kind == "bot" and not include_bots:
             continue
         key = (repo.lower(), number)
+        author_login = (node.get("author") or {}).get("login", "")
+        own = bool(viewer) and author_login.lower() == viewer.lower()
         report = reports.get(key)
         mine = [r for r in (node.get("reviews") or {}).get("nodes", [])
                 if viewer and (r.get("author") or {}).get("login") == viewer and r.get("state") != "PENDING"]
@@ -258,6 +264,7 @@ def build_rows(nodes, viewer, reports, claims, notes, include_bots, base_dir):
         posted = "yes" if mine_at_head or (report and state == "reviewed" and report["posted"] == "yes") else "no"
         rows.append({
             "repo": repo, "number": str(number), "state": state, "kind": kind, "ci": ci_of(node),
+            "merge": MERGE.get(node.get("mergeable"), "unknown"), "mine": "yes" if own else "no",
             "head": head, "created": node["createdAt"][:10], "updated": node["updatedAt"][:10],
             "size": "+%d/-%d" % (node.get("additions", 0), node.get("deletions", 0)),
             "author": clean((node.get("author") or {}).get("login", "ghost")),
@@ -267,7 +274,10 @@ def build_rows(nodes, viewer, reports, claims, notes, include_bots, base_dir):
             "verdict": report["verdict"] if report else "",
             "posted": posted, "note": notes.get(key, ""), "title": clean(node.get("title"))[:120],
         })
-    rows.sort(key=lambda r: (STATE_ORDER.index(r["state"]), r["kind"] == "bot", r["ci"] == "fail",
+    # Within a state: rows the maintainer can act on first, oldest first; then rows that wait for
+    # their author (a failed check, a conflict); the maintainer's own pull requests last.
+    rows.sort(key=lambda r: (STATE_ORDER.index(r["state"]), r["kind"] == "bot", r["mine"] == "yes",
+                             r["ci"] == "fail" or r["merge"] == "conflict",
                              r["created"], r["repo"], int(r["number"])))
     return rows
 
@@ -339,6 +349,10 @@ def main(argv=None):
             viewer, nodes = data.get("viewer", ""), data["nodes"]
         else:
             viewer, nodes = fetch(scopes, args.include_drafts)
+            if any(n.get("mergeable") == "UNKNOWN" for n in nodes):
+                # The first read made GitHub start computing; a second read usually has the answer.
+                time.sleep(5)
+                viewer, nodes = fetch(scopes, args.include_drafts)
     except (RuntimeError, OSError, ValueError, KeyError, subprocess.TimeoutExpired) as problem:
         print("Could not read the pull requests: %s" % problem, file=sys.stderr)
         return 1
