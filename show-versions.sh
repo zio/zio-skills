@@ -38,6 +38,10 @@ check zio-perf-review \
   plugins/zio-perf-review/.claude-plugin/plugin.json "$(jv plugins/zio-perf-review/.claude-plugin/plugin.json)" \
   ".claude-plugin/marketplace.json (zio-perf-review)" "$(mp zio-perf-review)"
 
+check zio-maintainer \
+  plugins/zio-maintainer/.claude-plugin/plugin.json "$(jv plugins/zio-maintainer/.claude-plugin/plugin.json)" \
+  ".claude-plugin/marketplace.json (zio-maintainer)" "$(mp zio-maintainer)"
+
 check flowrite \
   flowrite/package.json "$(jv flowrite/package.json)"
 

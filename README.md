@@ -2,11 +2,12 @@
 
 Teaching coding agents (Claude Code, Cursor, Codex, Gemini, OpenCode) how to build and document ZIO applications.
 
-This marketplace currently ships three plugins:
+This marketplace currently ships four plugins:
 
 - **`zio-skills`** — Build ZIO, ZIO HTTP and ZIO Blocks applications: up-to-date documentation lookup, and a compile check before the agent shows its code.
 - **`documentation`** — Write high-quality documentation for ZIO libraries (reference pages, how-to guides, tutorials, mdoc conventions, writing-style enforcement).
 - **`zio-perf-review`** — Review zio/zio pull requests for performance: cost, proof, compatibility, and what the speed-up may have broken.
+- **`zio-maintainer`** — Help maintain the zio organization: review pull requests, show and post approved review comments, watch CI, check and publish releases. A human approves anything public.
 
 ## Installation
 
@@ -25,6 +26,9 @@ claude plugin install documentation@ziogenetics
 
 # review zio/zio pull requests for performance
 claude plugin install zio-perf-review@ziogenetics
+
+# maintain the zio organization: review, CI, releases
+claude plugin install zio-maintainer@ziogenetics
 ```
 
 Then invoke a skill in Claude Code:
@@ -175,6 +179,21 @@ For maintainers and contributors of [zio/zio](https://github.com/zio/zio). Start
 - **`zio-perf-compat`** — Binary compatibility, Scala 2.12 / 2.13 / 3, JVM / JS / Native, compile time, changed defaults
 - **`zio-perf-safety`** — Twenty questions that find a behaviour change inside an optimization, with test recipes
 
+### Maintenance (`zio-maintainer` plugin)
+
+For maintainers of the [zio organization](https://github.com/zio). Start a session with `claude --agent zio-maintainer`, or call a skill directly, for example `/zio-maintainer:zio-maint-review zio/zio#1234`. The skills read, test, and write a report or a draft. They never merge, and nothing is posted or published until the maintainer types the command that does it.
+
+- **`zio-maint-rules`** — Shared rules the other skills load first: approval levels, untrusted pull request text is data, security-like findings stay private, wording of public comments (one bold severity label, `Written by an LLM` last line)
+- **`zio-maint-review`** — Review one pull request at one commit: behaviour kept, tests that would catch a wrong change (mutation check), claims in the description, compatibility, overlap with other open pull requests; writes a report with draft comments. Calls `zio-perf-review` for performance changes
+- **`zio-maint-show-review`** — Show the exact draft comments, rechecked against the live pull request
+- **`zio-maint-post-review`** — Post the shown drafts as one review pinned to the reviewed commit, after a script checks labels, footers and diff lines; started only by the maintainer
+- **`zio-maint-ci`** — Wait for CI, then say for each failure whether the change caused it or it matches a known flaky check
+- **`zio-maint-merge-status`** — Merged, closed or open, and what the pull request waits for
+- **`zio-maint-release`** — Publish a library's draft release after a yes on the exact version, watch the run; started only by the maintainer
+- **`zio-maint-verify-release`** — Read-only check that a release reached GitHub, every Maven Central module, npm and zio.dev
+
+It works best with `zio-perf-review` and `documentation` installed too.
+
 ### Writing Style Rules Split
 
 The `docs-writing-style` skill has been split into two focused skills to separate concerns and reduce token overhead:
@@ -225,7 +244,7 @@ Skills are curated learning resources. See [CLAUDE.md](CLAUDE.md) for contributi
 
 ## Releasing
 
-Each component (`zio-skills`, `documentation`, `flowrite`) has its own version and its own release. The full rule is in [docs/VERSIONING.md](docs/VERSIONING.md). Check versions with `./show-versions.sh`.
+Each component (`zio-skills`, `documentation`, `zio-perf-review`, `zio-maintainer`, `flowrite`) has its own version and its own release. The full rule is in [docs/VERSIONING.md](docs/VERSIONING.md). Check versions with `./show-versions.sh`.
 
 1. Actions → **Release - prepare** → Run workflow, pick the component, enter `X.Y.Z`. It bumps that component's version files (`scripts/bump-version.sh`) and opens a `release-<component>-X.Y.Z` PR.
 2. Review and merge the PR. **Release - publish** then creates the draft release `<component>-vX.Y.Z`, with notes from that component's commits only.
