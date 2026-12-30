@@ -15,11 +15,11 @@ A, B, C = "a" * 40, "b" * 40, "c" * 40
 
 def pr(number, head=A, author="alice", typename="User", paths=("core/src/main/scala/X.scala",),
        ci="SUCCESS", reviews=(), title="Fix a thing", repo="zio/zio", created="2026-12-01T00:00:00Z",
-       checks=None):
+       checks=None, mergeable="MERGEABLE"):
     return {"number": number, "title": title, "isDraft": False, "createdAt": created,
             "updatedAt": "2026-12-20T00:00:00Z", "additions": 10, "deletions": 2,
             "changedFiles": len(paths), "headRefOid": head, "baseRefName": "series/2.x",
-            "reviewDecision": "REVIEW_REQUIRED", "author": {"login": author, "__typename": typename},
+            "reviewDecision": "REVIEW_REQUIRED", "mergeable": mergeable, "author": {"login": author, "__typename": typename},
             "repository": {"nameWithOwner": repo}, "files": {"nodes": [{"path": p} for p in paths]},
             "commits": {"nodes": [{"commit": {"statusCheckRollup": rollup(ci, checks)}}]},
             "reviews": {"nodes": list(reviews)}}
@@ -169,6 +169,28 @@ class Desk(unittest.TestCase):
             pr(3, ci="FAILURE", checks=["FAILURE"], created="2026-01-01T00:00:00Z"),
         ])
         self.assertEqual([int(r["number"]) for r in rows], [2, 1, 3])
+
+    def test_merge_column(self):
+        rows = self.by_number(self.run_queue([
+            pr(1), pr(2, mergeable="CONFLICTING"), pr(3, mergeable="UNKNOWN"), pr(4, mergeable=None)]))
+        self.assertEqual([rows[n]["merge"] for n in (1, 2, 3, 4)], ["clean", "conflict", "unknown", "unknown"])
+
+    def test_mine_column(self):
+        rows = self.by_number(self.run_queue([pr(1, author="me"), pr(2, author="alice"), pr(3, author="Me")]))
+        self.assertEqual([rows[n]["mine"] for n in (1, 2, 3)], ["yes", "no", "yes"])
+        # No login known: nothing is called the maintainer's.
+        rows = self.by_number(self.run_queue([pr(1, author="")], viewer=""))
+        self.assertEqual(rows[1]["mine"], "no")
+
+    def test_conflicts_and_own_pull_requests_go_last(self):
+        rows = self.run_queue([
+            pr(1, author="me", created="2026-01-01T00:00:00Z"),            # own: cannot review it
+            pr(2, mergeable="CONFLICTING", created="2026-02-01T00:00:00Z"),  # waits for its author
+            pr(3, created="2026-12-05T00:00:00Z"),
+            pr(4, mergeable="UNKNOWN", created="2026-11-01T00:00:00Z"),      # unknown is not a conflict
+            pr(5, ci="FAILURE", created="2026-03-01T00:00:00Z"),
+        ])
+        self.assertEqual([int(r["number"]) for r in rows], [4, 3, 2, 5, 1])
 
     def test_note_is_kept_and_everything_else_recomputed(self):
         self.run_queue([pr(1), pr(2)])

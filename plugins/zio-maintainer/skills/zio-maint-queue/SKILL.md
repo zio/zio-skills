@@ -37,14 +37,17 @@ The queue is one file that a script rebuilds from two sources: open pull request
    | `kind` | `bot`, `docs` (only docs files changed), `code` |
    | `ci` | `pass`, `fail`, `cancelled`, `pending`, `none`, for the head commit. `cancelled`: no check failed, at least one was cancelled (a newer push, a stopped run); not green, and not the author's fault either |
    | `head`, `reviewed_head` | current head; the commit the last review looked at (a re-review diffs these two) |
+   | `merge` | `clean`, `conflict`, `unknown` against the base branch. `unknown`: GitHub had not computed it yet (common on a first read); run the script again or read the pull request, never treat it as a conflict |
+   | `mine` | `yes` when the maintainer's own login opened it: nothing for them to review, it waits for another reviewer |
    | `decision` | GitHub's review decision (`approved`, `changes_requested`, `review_required`, `none`) |
    | `report`, `verdict`, `posted` | newest local report for the pull request, its verdict, and whether a review by the maintainer's login is on GitHub at the current head |
    | `note` | the maintainer's own words; the only column carried over between runs |
 
-5. **Suggest an order.** Show the top rows as a table (number, title, state, kind, ci, size, age) and name the next three to review, one reason each. The file's order is the start: `re-review` first, then `queued` oldest first with failing CI last. Move a row only for a reason you can state:
+5. **Suggest an order.** Show the top rows as a table (number, title, state, kind, ci, size, age) and name the next three to review, one reason each. The file's order is the start: `re-review` first, then `queued` oldest first; within a state, rows that wait for their author (`ci` = `fail`, `merge` = `conflict`) come after the rest and the maintainer's own pull requests last. Move a row only for a reason you can state:
    - a `re-review` whose author answered every point → cheap, unblocks a contributor;
    - two rows that touch the same thing → say which goes first (read `gh pr view` for both before claiming overlap);
-   - `ci` = `fail` or a conflict → usually wait for the author; say so;
+   - `ci` = `fail` or `merge` = `conflict` → usually wait for the author; say so;
+   - `mine` = `yes` → never suggest it for review; one line at the end: "yours, waiting for a reviewer: #a" or, when `decision` is `approved`, "yours, approved: #a" (merging is the maintainer's);
    - `ci` = `cancelled` → nothing failed, but nothing proves it passes; reviewable, and say the checks need one re-run (the maintainer's, rules §1);
    - `kind` = `docs` → `documentation` plugin's reviewer; a title about speed or allocation → `zio-perf-review`. The script does not guess this; you say [estimate].
    - a `note` from the maintainer wins over all of the above.
