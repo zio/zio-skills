@@ -14,14 +14,32 @@ A, B, C = "a" * 40, "b" * 40, "c" * 40
 
 
 def pr(number, head=A, author="alice", typename="User", paths=("core/src/main/scala/X.scala",),
-       ci="SUCCESS", reviews=(), title="Fix a thing", repo="zio/zio", created="2026-12-01T00:00:00Z"):
+       ci="SUCCESS", reviews=(), title="Fix a thing", repo="zio/zio", created="2026-12-01T00:00:00Z",
+       checks=None):
     return {"number": number, "title": title, "isDraft": False, "createdAt": created,
             "updatedAt": "2026-12-20T00:00:00Z", "additions": 10, "deletions": 2,
             "changedFiles": len(paths), "headRefOid": head, "baseRefName": "series/2.x",
             "reviewDecision": "REVIEW_REQUIRED", "author": {"login": author, "__typename": typename},
             "repository": {"nameWithOwner": repo}, "files": {"nodes": [{"path": p} for p in paths]},
-            "commits": {"nodes": [{"commit": {"statusCheckRollup": {"state": ci} if ci else None}}]},
+            "commits": {"nodes": [{"commit": {"statusCheckRollup": rollup(ci, checks)}}]},
             "reviews": {"nodes": list(reviews)}}
+
+
+def rollup(state, checks):
+    """GitHub's rollup. `checks` is a list of check-run conclusions (None = still running) or
+    ("status", <state>) pairs for commit statuses."""
+    if not state:
+        return None
+    if checks is None:
+        return {"state": state}
+    nodes = []
+    for check in checks:
+        if isinstance(check, tuple):
+            nodes.append({"__typename": "StatusContext", "state": check[1]})
+        else:
+            nodes.append({"__typename": "CheckRun", "status": "COMPLETED" if check else "IN_PROGRESS",
+                          "conclusion": check})
+    return {"state": state, "contexts": {"totalCount": len(nodes), "nodes": nodes}}
 
 
 def review(login, commit, state="COMMENTED"):
@@ -127,6 +145,30 @@ class Desk(unittest.TestCase):
         rows = self.by_number(self.run_queue([pr(1, ci="SUCCESS"), pr(2, ci="FAILURE"),
                                               pr(3, ci="PENDING"), pr(4, ci=None)]))
         self.assertEqual([rows[n]["ci"] for n in (1, 2, 3, 4)], ["pass", "fail", "pending", "none"])
+
+    def test_cancelled_check_is_not_a_failure(self):
+        # GitHub's rollup says FAILURE when a check was cancelled; the single checks tell them apart.
+        rows = self.by_number(self.run_queue([
+            pr(1, ci="FAILURE", checks=["SUCCESS", "CANCELLED", "SKIPPED"]),
+            pr(2, ci="FAILURE", checks=["SUCCESS", "CANCELLED", "FAILURE"]),
+            pr(3, ci="FAILURE", checks=["CANCELLED", None]),
+            pr(4, ci="FAILURE", checks=["SUCCESS", "TIMED_OUT"]),
+            pr(5, ci="SUCCESS", checks=["SUCCESS", "NEUTRAL", "SKIPPED", ("status", "SUCCESS")]),
+            pr(6, ci="FAILURE", checks=["SUCCESS", ("status", "ERROR")]),
+            pr(7, ci="PENDING", checks=["SUCCESS", ("status", "PENDING")]),
+            pr(8, ci="FAILURE", checks=[]),
+        ]))
+        self.assertEqual({n: r["ci"] for n, r in rows.items()},
+                         {1: "cancelled", 2: "fail", 3: "pending", 4: "fail", 5: "pass", 6: "fail",
+                          7: "pending", 8: "fail"})
+
+    def test_cancelled_is_not_sorted_last(self):
+        rows = self.run_queue([
+            pr(1, created="2026-12-05T00:00:00Z"),
+            pr(2, ci="FAILURE", checks=["CANCELLED"], created="2026-11-01T00:00:00Z"),
+            pr(3, ci="FAILURE", checks=["FAILURE"], created="2026-01-01T00:00:00Z"),
+        ])
+        self.assertEqual([int(r["number"]) for r in rows], [2, 1, 3])
 
     def test_note_is_kept_and_everything_else_recomputed(self):
         self.run_queue([pr(1), pr(2)])
