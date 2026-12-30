@@ -85,6 +85,10 @@ Applies to every review, comment and issue.
 
 - `free -g` before sbt or JMH (read the last column, "available"). Under 4 GB → wait or skip and say so.
 - One sbt at a time; `sbt -J-Xmx3g`; shut it down after each step. Wrap commands that can block in `timeout`.
+- Other sessions on the machine run sbt too, and you cannot see them. The maintainer names a lock file, or `ZIO_MAINT_SBT_LOCK` is set → every sbt and JMH run goes through it, and the memory check moves inside the lock:
+  `flock "$ZIO_MAINT_SBT_LOCK" sh -c 'free -g; timeout 30m sbt -J-Xmx3g "<task>"'`
+  Waiting for the lock is normal; say that you waited, do not go around it. One command per lock: never hold it across steps or while you read.
+- No lock named → look first (`pgrep -af 'sbt-launch|xsbt.boot'`). Another build is running → wait for it, or ask. No `flock` on the machine (macOS) → tell the maintainer; run one sbt at a time by asking.
 - Probes, reproducers and logs live in an evidence folder outside the repository. The repository's `git status --short` is clean when the job ends.
 
 ## 8. Where output goes
