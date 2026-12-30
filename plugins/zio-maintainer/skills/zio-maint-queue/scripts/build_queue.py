@@ -39,7 +39,14 @@ query($q: String!, $cursor: String) {
         author { login __typename }
         repository { nameWithOwner }
         files(first: 50) { nodes { path } }
-        commits(last: 1) { nodes { commit { statusCheckRollup { state } } } }
+        commits(last: 1) { nodes { commit { statusCheckRollup {
+          state
+          contexts(first: 100) { totalCount nodes {
+            __typename
+            ... on CheckRun { status conclusion }
+            ... on StatusContext { state }
+          } }
+        } } } }
         reviews(last: 40) { nodes { author { login } state submittedAt commit { oid } } }
       }
     }
@@ -107,11 +114,47 @@ def kind_of(node):
     return "code"
 
 
+ROLLUP = {"SUCCESS": "pass", "FAILURE": "fail", "ERROR": "fail", "PENDING": "pending", "EXPECTED": "pending"}
+CHECK_FAILED = {"FAILURE", "TIMED_OUT", "ACTION_REQUIRED", "STARTUP_FAILURE", "ERROR"}
+CHECK_FINE = {"SUCCESS", "NEUTRAL", "SKIPPED"}
+
+
 def ci_of(node):
+    """pass, fail, cancelled, pending or none for the head commit.
+
+    GitHub's rollup state says FAILURE when a check was only cancelled (a newer push, a stopped
+    run), so the single checks decide: a real failure wins, then anything still running, then
+    cancelled. The rollup alone is used when the checks are missing or were not all read.
+    """
     commits = (node.get("commits") or {}).get("nodes", [])
-    rollup = commits[-1]["commit"].get("statusCheckRollup") if commits else None
-    return {"SUCCESS": "pass", "FAILURE": "fail", "ERROR": "fail", "PENDING": "pending",
-            "EXPECTED": "pending"}.get((rollup or {}).get("state"), "none")
+    rollup = (commits[-1]["commit"].get("statusCheckRollup") if commits else None) or {}
+    overall = ROLLUP.get(rollup.get("state"), "none")
+    contexts = rollup.get("contexts") or {}
+    checks = [c for c in contexts.get("nodes") or [] if c]
+    if not checks:
+        return overall
+    seen = set()
+    for check in checks:
+        if check.get("__typename") == "StatusContext":
+            seen.add(ROLLUP.get(check.get("state"), "pending"))
+        elif check.get("status") != "COMPLETED":
+            seen.add("pending")
+        elif check.get("conclusion") in CHECK_FAILED:
+            seen.add("fail")
+        elif check.get("conclusion") == "CANCELLED":
+            seen.add("cancelled")
+        elif check.get("conclusion") in CHECK_FINE:
+            seen.add("pass")
+        else:
+            seen.add("fail")  # a conclusion this script does not know: do not call it fine
+    if "fail" in seen:
+        return "fail"
+    if contexts.get("totalCount", len(checks)) > len(checks):
+        return overall  # more checks exist than were read
+    for value in ("pending", "cancelled", "pass"):
+        if value in seen:
+            return value
+    return overall
 
 
 def same_commit(a, b):

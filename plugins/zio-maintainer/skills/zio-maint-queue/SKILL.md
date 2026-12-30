@@ -35,7 +35,7 @@ The queue is one file that a script rebuilds from two sources: open pull request
    |---|---|
    | `state` | `re-review`: a review exists, the head moved since. `queued`: never reviewed. `claimed`: another session is on it (rules §9). `reviewed`: reviewed at the current head. |
    | `kind` | `bot`, `docs` (only docs files changed), `code` |
-   | `ci` | `pass`, `fail`, `pending`, `none`, for the head commit |
+   | `ci` | `pass`, `fail`, `cancelled`, `pending`, `none`, for the head commit. `cancelled`: no check failed, at least one was cancelled (a newer push, a stopped run); not green, and not the author's fault either |
    | `head`, `reviewed_head` | current head; the commit the last review looked at (a re-review diffs these two) |
    | `decision` | GitHub's review decision (`approved`, `changes_requested`, `review_required`, `none`) |
    | `report`, `verdict`, `posted` | newest local report for the pull request, its verdict, and whether a review by the maintainer's login is on GitHub at the current head |
@@ -45,6 +45,7 @@ The queue is one file that a script rebuilds from two sources: open pull request
    - a `re-review` whose author answered every point → cheap, unblocks a contributor;
    - two rows that touch the same thing → say which goes first (read `gh pr view` for both before claiming overlap);
    - `ci` = `fail` or a conflict → usually wait for the author; say so;
+   - `ci` = `cancelled` → nothing failed, but nothing proves it passes; reviewable, and say the checks need one re-run (the maintainer's, rules §1);
    - `kind` = `docs` → `documentation` plugin's reviewer; a title about speed or allocation → `zio-perf-review`. The script does not guess this; you say [estimate].
    - a `note` from the maintainer wins over all of the above.
 6. **Stop.** Do not start a review. Say the file path and the one decision: which row to take. `reviewed` rows with `posted` = `no` are worth one line: "reports written, nothing posted: #a, #b".
