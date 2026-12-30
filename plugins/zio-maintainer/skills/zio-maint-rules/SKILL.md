@@ -93,6 +93,29 @@ Applies to every review, comment and issue.
 - If the maintainer names a desk folder (a private folder or repository for reports and state), write there instead: `reports/<YYYY-MM-DD>-<job>-<repo>-<n>.md` with an evidence folder of the same name plus `-evidence`.
 - Never commit reports, bug lists or reproducers into a branch that gets pushed to a public repository.
 
-## 9. Improving these skills
+## 9. Several sessions at once
+
+Sessions do not see each other. Two of them on one target give two reports, and maybe two posted reviews. So a job on one PR, issue or release takes a claim first.
+
+The claim is a folder in the output folder of §8; `mkdir` succeeds for one session only:
+
+```bash
+C="<output folder>/.claims/<owner>-<repo>-<n>"
+mkdir -p "${C%/*}"
+if mkdir "$C" 2>/dev/null; then
+  printf 'job: %s\nhead: %s\nstarted: %s\n' "<job>" "<head sha>" "$(date -u +%FT%TZ)" > "$C/claim"
+else
+  cat "$C/claim"   # taken
+fi
+```
+
+- Got it → go on. Remove it (`rm -r "$C"`) when the report is written, or when you give the job up. The report is the record after that.
+- Taken → tell the maintainer what the claim says (job, head, started) and stop. Go on only on their word; then write your own lines into the claim file. A claim file that is missing or empty was made a moment ago: read it again.
+- Never remove another session's claim on your own, however old. An old claim can be a crashed session or a long run; the maintainer knows which.
+- A report for the same target at the same head commit is already in the output folder → say so and stop, unless the maintainer asks for a second one.
+- A claim is seen only by sessions that write to the same output folder. Sessions in different folders do not protect each other: say so when the maintainer runs several.
+- Posting stays with the session that wrote the draft.
+
+## 10. Improving these skills
 
 A rule here turned out wrong, missing or unclear during real work → note it in the report under "Notes on the skills" (what happened, the fix you suggest). Do not edit an installed plugin copy.

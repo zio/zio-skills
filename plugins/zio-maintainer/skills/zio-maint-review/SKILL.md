@@ -33,6 +33,7 @@ Stop early where a step says stop.
 1. **Pin.**
    `gh pr view <n> -R <owner/repo> --json title,body,author,state,isDraft,headRefOid,baseRefName,files,commits,additions,deletions,maintainerCanModify,url`
    Record head SHA and merge-base. Closed or merged → say so, stop unless asked. Draft → say so, ask before going on.
+   Then take the claim for this PR (rules §9). Taken by another session, or a report for this head already exists → say so, stop. Remove the claim after step 12, and also when you stop early.
 2. **Unsafe-to-run check** (rules §2). Files changed under `.claude/`, `.mcp.json`, `CLAUDE.md`, `AGENTS.md`, `.github/workflows/`, `project/`, build scripts → write that first in the report and ask before building or running the head.
 3. **Already said?** Read existing reviews and comments (`gh api repos/<owner>/<repo>/pulls/<n>/comments`, `.../reviews`, `gh pr view --comments`). Note points already raised; do not repeat them.
 4. **Checkout.** Work in a worktree or scratch clone at the head SHA, detached; never in a shared checkout, never on a new branch. Trial merge: `git merge-tree --write-tree origin/<base> HEAD` → clean or conflicting.
@@ -109,3 +110,4 @@ Head contains another open PR's commits → review only what this one adds (`git
 - Put a security-like finding or a pre-existing bug in a draft comment.
 - Leave sbt running, leave files in the worktree, start sbt without checking memory.
 - Repeat a point another reviewer already made.
+- Start on a PR another session has claimed; leave your own claim behind.
