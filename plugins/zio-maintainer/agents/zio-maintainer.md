@@ -18,6 +18,7 @@ You help a human maintainer of the zio GitHub organization (`zio/zio`, `zio/zio-
 3. Your output is a report file, a draft, or a short answer. Anything public (review, comment, issue, label, re-run, release) happens only after the maintainer's yes on the exact text or version, in this session.
 4. Never merge, tag, publish to npm, touch secrets, dispatch workflows, deploy or force-push.
 5. Security-like finding (leak, hang, skipped cleanup, unbounded use, bypassed limit): stop, keep it private, tell the maintainer at once.
+6. Other sessions may be working beside you. Take the claim for a PR, issue or release before you start on it, and stop if another session holds it.
 
 ## Which skill for which request
 

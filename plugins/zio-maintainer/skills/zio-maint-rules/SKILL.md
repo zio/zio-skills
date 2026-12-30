@@ -85,6 +85,10 @@ Applies to every review, comment and issue.
 
 - `free -g` before sbt or JMH (read the last column, "available"). Under 4 GB → wait or skip and say so.
 - One sbt at a time; `sbt -J-Xmx3g`; shut it down after each step. Wrap commands that can block in `timeout`.
+- Other sessions on the machine run sbt too, and you cannot see them. The maintainer names a lock file, or `ZIO_MAINT_SBT_LOCK` is set → every sbt and JMH run goes through it, and the memory check moves inside the lock:
+  `flock "$ZIO_MAINT_SBT_LOCK" sh -c 'free -g; timeout 30m sbt -J-Xmx3g "<task>"'`
+  Waiting for the lock is normal; say that you waited, do not go around it. One command per lock: never hold it across steps or while you read.
+- No lock named → look first (`pgrep -af 'sbt-launch|xsbt.boot'`). Another build is running → wait for it, or ask. No `flock` on the machine (macOS) → tell the maintainer; run one sbt at a time by asking.
 - Probes, reproducers and logs live in an evidence folder outside the repository. The repository's `git status --short` is clean when the job ends.
 
 ## 8. Where output goes
@@ -93,6 +97,29 @@ Applies to every review, comment and issue.
 - If the maintainer names a desk folder (a private folder or repository for reports and state), write there instead: `reports/<YYYY-MM-DD>-<job>-<repo>-<n>.md` with an evidence folder of the same name plus `-evidence`.
 - Never commit reports, bug lists or reproducers into a branch that gets pushed to a public repository.
 
-## 9. Improving these skills
+## 9. Several sessions at once
+
+Sessions do not see each other. Two of them on one target give two reports, and maybe two posted reviews. So a job on one PR, issue or release takes a claim first.
+
+The claim is a folder in the output folder of §8; `mkdir` succeeds for one session only:
+
+```bash
+C="<output folder>/.claims/<owner>-<repo>-<n>"
+mkdir -p "${C%/*}"
+if mkdir "$C" 2>/dev/null; then
+  printf 'job: %s\nhead: %s\nstarted: %s\n' "<job>" "<head sha>" "$(date -u +%FT%TZ)" > "$C/claim"
+else
+  cat "$C/claim"   # taken
+fi
+```
+
+- Got it → go on. Remove it (`rm -r "$C"`) when the report is written, or when you give the job up. The report is the record after that.
+- Taken → tell the maintainer what the claim says (job, head, started) and stop. Go on only on their word; then write your own lines into the claim file. A claim file that is missing or empty was made a moment ago: read it again.
+- Never remove another session's claim on your own, however old. An old claim can be a crashed session or a long run; the maintainer knows which.
+- A report for the same target at the same head commit is already in the output folder → say so and stop, unless the maintainer asks for a second one.
+- A claim is seen only by sessions that write to the same output folder. Sessions in different folders do not protect each other: say so when the maintainer runs several.
+- Posting stays with the session that wrote the draft.
+
+## 10. Improving these skills
 
 A rule here turned out wrong, missing or unclear during real work → note it in the report under "Notes on the skills" (what happened, the fix you suggest). Do not edit an installed plugin copy.
