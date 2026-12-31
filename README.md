@@ -194,6 +194,8 @@ For maintainers of the [zio organization](https://github.com/zio). Start a sessi
 - **`zio-maint-release`** — Publish a library's draft release after a yes on the exact version, watch the run; started only by the maintainer
 - **`zio-maint-verify-release`** — Read-only check that a release reached GitHub, every Maven Central module, npm and zio.dev
 
+A replay set of 30 pinned zio/zio pull requests checks the review skill before a plugin release: [plugins/zio-maintainer/evals/replay](plugins/zio-maintainer/evals/replay/README.md).
+
 It works best with `zio-perf-review` and `documentation` installed too.
 
 ### Writing Style Rules Split
