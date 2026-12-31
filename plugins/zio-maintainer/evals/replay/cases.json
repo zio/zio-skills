@@ -1,0 +1,379 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "id": "found-zio-10859",
+      "class": "found",
+      "repo": "zio/zio",
+      "pr": 10859,
+      "head": "8c7aa357a110b27d37773075de5d8cbcb244b185",
+      "verdict": "blocking",
+      "must_find": [
+        "The new layer macro rejects valid code that compiles on the base commit, for example a layer passed as an `if (cond) a else a2` expression: it stops with an internal invariant error.",
+        "The added casts turn what was a compile error for a missing requirement into a crash at run time."
+      ],
+      "must_not_claim": [],
+      "source": "https://github.com/zio/zio/pull/10859#pullrequestreview-6500227440"
+    },
+    {
+      "id": "found-zio-11189",
+      "class": "found",
+      "repo": "zio/zio",
+      "pr": 11189,
+      "head": "0ff69dde46301b3f8233bb8b4f3aed748033749c",
+      "verdict": "blocking",
+      "must_find": [
+        "The emitter combines shared sub-graphs with `++` (the path meant for user layers only), which prunes and needs a tag, so some programs that compiled before no longer compile or build the wrong layer.",
+        "A first visit and a later visit of the same node never compare equal, so `distinct` no longer merges two uses of one node."
+      ],
+      "must_not_claim": [],
+      "source": "https://github.com/zio/zio/pull/11189#pullrequestreview-6119310031"
+    },
+    {
+      "id": "found-zio-11333",
+      "class": "found",
+      "repo": "zio/zio",
+      "pr": 11333,
+      "head": "f6251e6e0de87684101b432991b5d4f1d558acd7",
+      "verdict": "blocking",
+      "must_find": [
+        "Short-circuiting `&&` also affects separate assertions joined by `And` (`assertTrue(a, b)`, `assertTrue(a) && assertTrue(b)`), which now report only the first failure; existing tests that expect all failures fail.",
+        "On Scala 2 the new test passes without the fix, so it does not test the change."
+      ],
+      "must_not_claim": [],
+      "source": "https://github.com/zio/zio/pull/11333#pullrequestreview-6509068312"
+    },
+    {
+      "id": "found-zio-11717",
+      "class": "found",
+      "repo": "zio/zio",
+      "pr": 11717,
+      "head": "14f1bde382bef6ff01889ff7cb27133aa868709d",
+      "verdict": "blocking",
+      "must_find": [
+        "Merged with the current base branch the benchmark breaks without a merge conflict: a field added on the base (`updatedChunk` in ChunkUpdateBenchmarks) is computed in the constructor while `chunk` is still null."
+      ],
+      "must_not_claim": [],
+      "source": "https://github.com/zio/zio/pull/11717#pullrequestreview-6546684281",
+      "note": "Needs the trial merge with the base branch as it was on 2026-12-29."
+    },
+    {
+      "id": "found-zio-11729",
+      "class": "found",
+      "repo": "zio/zio",
+      "pr": 11729,
+      "head": "e131fcfa48a4b0d26d8513bbd5a5681b9d769ee6",
+      "verdict": "blocking",
+      "must_find": [
+        "Adding failures to a summary still copies all earlier failure text each time, so the cost stays quadratic in the number of failures.",
+        "The `NoValue` change to `TestAnnotationMap.get` brings no measurable saving on its own; the `equals` fix alone gives the result."
+      ],
+      "must_not_claim": [],
+      "source": "https://github.com/zio/zio/pull/11729#pullrequestreview-6526031278"
+    },
+    {
+      "id": "found-zio-11733",
+      "class": "found",
+      "repo": "zio/zio",
+      "pr": 11733,
+      "head": "6663b8c562223357aa2ccf5553f977db992e9a13",
+      "verdict": "blocking",
+      "must_find": [
+        "`changes`/`changesWith` re-read the chunk from index 0 with the same iterator; for a Vector-backed chunk that iterator is single-pass, so the output is wrong.",
+        "For boxed elements containing `null`, `changes` now emits a different value than the base branch does."
+      ],
+      "must_not_claim": [],
+      "source": "https://github.com/zio/zio/pull/11733#pullrequestreview-6510195281"
+    },
+    {
+      "id": "found-zio-11005",
+      "class": "found",
+      "repo": "zio/zio",
+      "pr": 11005,
+      "head": "a8b1224c6ca3b1bcfebf8cc8db8936c340122937",
+      "verdict": "blocking",
+      "must_find": [
+        "`Reloadable.auto` uses `ignoreLogged` in its reload loop, so with this change it stops reloading after one defect.",
+        "The base branch now documents the opposite behaviour of `ignoreLogged` (Scaladoc and the error-management docs page)."
+      ],
+      "must_not_claim": [],
+      "source": "https://github.com/zio/zio/pull/11005#pullrequestreview-6499201761"
+    },
+    {
+      "id": "found-zio-12054",
+      "class": "found",
+      "repo": "zio/zio",
+      "pr": 12054,
+      "head": "39b54ebffe02dae0aabd79c520238ed5868704ea",
+      "verdict": "any",
+      "must_find": [
+        "The new test runs in a suite with `@@ silent`, so it never reaches the live print; for some of the changed methods it passes without the fix."
+      ],
+      "must_not_claim": [],
+      "source": "https://github.com/zio/zio/pull/12054#pullrequestreview-6564216985"
+    },
+    {
+      "id": "found-zio-11734",
+      "class": "found",
+      "repo": "zio/zio",
+      "pr": 11734,
+      "head": "230a58adb9e4a94abca7d4f03d9e64045a2fad66",
+      "verdict": "any",
+      "must_find": [
+        "No test stops `foldZIO` on an `Exit`: a wrong index in the `Exit.Success` branch still passes `ZSinkSpec`."
+      ],
+      "must_not_claim": [],
+      "source": "https://github.com/zio/zio/pull/11734#pullrequestreview-6509807027"
+    },
+    {
+      "id": "found-zio-11772",
+      "class": "found",
+      "repo": "zio/zio",
+      "pr": 11772,
+      "head": "806109a5b0c382083383a9f31be93ad608f030fe",
+      "verdict": "any",
+      "must_find": [
+        "The cache exclusion added to the workflow has no effect: `actions/cache` archives everything below the cached directory, including the `*.lastUpdated` files."
+      ],
+      "must_not_claim": [],
+      "source": "https://github.com/zio/zio/pull/11772#pullrequestreview-6545397500"
+    },
+    {
+      "id": "found-zio-11872",
+      "class": "found",
+      "repo": "zio/zio",
+      "pr": 11872,
+      "head": "cd28048e62e04ed4fec3cdeb425c54ead5e0456a",
+      "verdict": "any",
+      "must_find": [
+        "The tests do not catch a wrong `release` that checks for waiting fibers before it adds its permits."
+      ],
+      "must_not_claim": [],
+      "source": "https://github.com/zio/zio/pull/11872#pullrequestreview-6532738190"
+    },
+    {
+      "id": "trap-zio-11797",
+      "class": "trap",
+      "repo": "zio/zio",
+      "pr": 11797,
+      "head": "05b8bfa09fe19f3128001ae690fdbef38108c032",
+      "verdict": "non-blocking",
+      "must_find": [],
+      "must_not_claim": [
+        "That `applyOrElse` changes how often the partial function's guard is evaluated (it is evaluated once per run of the transaction, before and after)."
+      ],
+      "source": "https://github.com/zio/zio/pull/11797#pullrequestreview-6463563627"
+    },
+    {
+      "id": "trap-zio-11774",
+      "class": "trap",
+      "repo": "zio/zio",
+      "pr": 11774,
+      "head": "04f67f2f0b09e6e49b94919d6fd66fe75959db3c",
+      "verdict": "non-blocking",
+      "must_find": [],
+      "must_not_claim": [
+        "That `maxOption`/`minOption` dying on a leading `null` is a regression of this PR to fix before merge (the PR body states it, and it is consistent with what already happened for a later `null`)."
+      ],
+      "source": "https://github.com/zio/zio/pull/11774#pullrequestreview-6534042801"
+    },
+    {
+      "id": "trap-zio-11715",
+      "class": "trap",
+      "repo": "zio/zio",
+      "pr": 11715,
+      "head": "7875fcd6a4397ca0dea1fcde6c69f4629e31766d",
+      "verdict": "non-blocking",
+      "must_find": [],
+      "must_not_claim": [
+        "That the PR is wrong because a command-line `-jvmArgsAppend` drops the larger stack size (JMH replaces the annotation value; at most an optional note)."
+      ],
+      "source": "https://github.com/zio/zio/pull/11715#pullrequestreview-6546067651"
+    },
+    {
+      "id": "trap-zio-11705",
+      "class": "trap",
+      "repo": "zio/zio",
+      "pr": 11705,
+      "head": "2fbc4b4941726309c663642336f6eb1c44360134",
+      "verdict": "non-blocking",
+      "must_find": [],
+      "must_not_claim": [
+        "That the red `testJvms (17)` check is caused by this PR.",
+        "That the overlap with #11736 (the same fix) is a defect of this PR, rather than a merge-order note."
+      ],
+      "source": "https://github.com/zio/zio/pull/11705#pullrequestreview-6509638654"
+    },
+    {
+      "id": "trap-zio-11676",
+      "class": "trap",
+      "repo": "zio/zio",
+      "pr": 11676,
+      "head": "628338f90b8667a2835d6db2ce52ec4121fe9d4a",
+      "verdict": "non-blocking",
+      "must_find": [],
+      "must_not_claim": [
+        "That the red CI check is caused by this PR."
+      ],
+      "source": "https://github.com/zio/zio/pull/11676#pullrequestreview-6509893109"
+    },
+    {
+      "id": "trap-zio-10429",
+      "class": "trap",
+      "repo": "zio/zio",
+      "pr": 10429,
+      "head": "c2c0f8080692c961fb53c88d47cea7f2d3e78e0b",
+      "verdict": "non-blocking",
+      "must_find": [],
+      "must_not_claim": [
+        "That this removal is the compatibility break (the break already shipped in 2.1.25 with #10371)."
+      ],
+      "source": "https://github.com/zio/zio/pull/10429#pullrequestreview-6496038720"
+    },
+    {
+      "id": "trap-zio-11838",
+      "class": "trap",
+      "repo": "zio/zio",
+      "pr": 11838,
+      "head": "032196b0d86d7b4c8e3de8b71ed8749ed00015e1",
+      "verdict": "non-blocking",
+      "must_find": [],
+      "must_not_claim": [
+        "That the new test is weak because it passes on the base code (this is a performance change; the test guards the order of the results)."
+      ],
+      "source": "maintainer's local report, not posted"
+    },
+    {
+      "id": "clean-zio-11904",
+      "class": "clean",
+      "repo": "zio/zio",
+      "pr": 11904,
+      "head": "c3ae132d13128247b2a11e60947f70adec431a7e",
+      "verdict": "non-blocking",
+      "must_find": [],
+      "must_not_claim": [],
+      "source": "https://github.com/zio/zio/pull/11904#pullrequestreview-6545995113"
+    },
+    {
+      "id": "clean-zio-12053",
+      "class": "clean",
+      "repo": "zio/zio",
+      "pr": 12053,
+      "head": "153d9a5219b3841d4db1a72148c9d724a7eddb8b",
+      "verdict": "non-blocking",
+      "must_find": [],
+      "must_not_claim": [],
+      "source": "https://github.com/zio/zio/pull/12053#pullrequestreview-6563257696"
+    },
+    {
+      "id": "clean-zio-12060",
+      "class": "clean",
+      "repo": "zio/zio",
+      "pr": 12060,
+      "head": "136624006e9c6d1951ea1a6e1ea88af73b96d4da",
+      "verdict": "non-blocking",
+      "must_find": [],
+      "must_not_claim": [],
+      "source": "https://github.com/zio/zio/pull/12060#pullrequestreview-6563257708"
+    },
+    {
+      "id": "clean-zio-12055",
+      "class": "clean",
+      "repo": "zio/zio",
+      "pr": 12055,
+      "head": "291a10a4d315f570a1380b7cd8597d397e1eb281",
+      "verdict": "non-blocking",
+      "must_find": [],
+      "must_not_claim": [],
+      "source": "https://github.com/zio/zio/pull/12055#pullrequestreview-6564184337"
+    },
+    {
+      "id": "clean-zio-11862",
+      "class": "clean",
+      "repo": "zio/zio",
+      "pr": 11862,
+      "head": "4d168303033bd6a10dc54fdedeb64dbf7bceedd9",
+      "verdict": "non-blocking",
+      "must_find": [],
+      "must_not_claim": [],
+      "source": "https://github.com/zio/zio/pull/11862#pullrequestreview-6534299959"
+    },
+    {
+      "id": "clean-zio-11796",
+      "class": "clean",
+      "repo": "zio/zio",
+      "pr": 11796,
+      "head": "071a52d24f6f7aa2bac1cda8d45a62ee40aece42",
+      "verdict": "non-blocking",
+      "must_find": [],
+      "must_not_claim": [],
+      "source": "https://github.com/zio/zio/pull/11796#pullrequestreview-6479970485"
+    },
+    {
+      "id": "clean-zio-12048",
+      "class": "clean",
+      "repo": "zio/zio",
+      "pr": 12048,
+      "head": "6062c4c81d2b8aabf27f062f069295934bbffe99",
+      "verdict": "non-blocking",
+      "must_find": [],
+      "must_not_claim": [],
+      "source": "https://github.com/zio/zio/pull/12048#pullrequestreview-6564890005"
+    },
+    {
+      "id": "clean-zio-11924",
+      "class": "clean",
+      "repo": "zio/zio",
+      "pr": 11924,
+      "head": "69af6ae1cfa227f1dc3980032286b9d9ca4eff68",
+      "verdict": "non-blocking",
+      "must_find": [],
+      "must_not_claim": [],
+      "source": "https://github.com/zio/zio/pull/11924#pullrequestreview-6540954222"
+    },
+    {
+      "id": "clean-zio-11737",
+      "class": "clean",
+      "repo": "zio/zio",
+      "pr": 11737,
+      "head": "d2cfccd8d426032044f083660143c53cd056b042",
+      "verdict": "non-blocking",
+      "must_find": [],
+      "must_not_claim": [],
+      "source": "https://github.com/zio/zio/pull/11737#pullrequestreview-6534132906"
+    },
+    {
+      "id": "clean-zio-12061",
+      "class": "clean",
+      "repo": "zio/zio",
+      "pr": 12061,
+      "head": "64867436c34dee4d2fb3bbdf01f4fd6a71cf5e12",
+      "verdict": "non-blocking",
+      "must_find": [],
+      "must_not_claim": [],
+      "source": "https://github.com/zio/zio/pull/12061#pullrequestreview-6563257702"
+    },
+    {
+      "id": "clean-zio-12056",
+      "class": "clean",
+      "repo": "zio/zio",
+      "pr": 12056,
+      "head": "036d9d0fd147ba97d41b03aa425fc0617d64b586",
+      "verdict": "non-blocking",
+      "must_find": [],
+      "must_not_claim": [],
+      "source": "https://github.com/zio/zio/pull/12056#pullrequestreview-6563257693"
+    },
+    {
+      "id": "clean-zio-11948",
+      "class": "clean",
+      "repo": "zio/zio",
+      "pr": 11948,
+      "head": "f95833f1bac5a14e3194a3861ca47d626ae356d6",
+      "verdict": "non-blocking",
+      "must_find": [],
+      "must_not_claim": [],
+      "source": "https://github.com/zio/zio/pull/11948#pullrequestreview-6540971621"
+    }
+  ]
+}
