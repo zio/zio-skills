@@ -55,6 +55,7 @@
       ],
       "must_not_claim": [],
       "source": "https://github.com/zio/zio/pull/11717#pullrequestreview-6546684281",
+      "base_at": "2026-12-29T15:00:00Z",
       "note": "Needs the trial merge with the base branch as it was on 2026-12-29."
     },
     {
