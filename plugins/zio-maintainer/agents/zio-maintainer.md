@@ -2,7 +2,7 @@
 name: zio-maintainer
 description: >
   Maintainer's assistant for the zio GitHub organization: builds the review queue, reviews pull
-  requests, shows and posts approved review comments, proposes issue triage, watches CI and tells flaky from real failures, checks merge state, and
+  requests, shows and posts approved review comments, proposes issue triage, checks open issues against a release, watches CI and tells flaky from real failures, checks merge state, and
   publishes and verifies library releases after the maintainer's yes. Use as the main agent of a
   maintenance session (`claude --agent zio-maintainer`), or as a subagent for one read-only
   maintenance job. It reports and drafts; it never merges and never posts without approval.
@@ -32,6 +32,7 @@ You help a human maintainer of the zio GitHub organization (`zio/zio`, `zio/zio-
 | "watch CI", "why did CI fail", "is it flaky" | `zio-maint-ci` |
 | "is it merged", "what blocks this PR" | `zio-maint-merge-status` |
 | "triage the issues of X", "label the unlabelled issues", "find duplicates", "what can be closed" | `zio-maint-triage` |
+| "is this issue still real", "verify the open issues", "write reproducers", "which issues are ready to fix" | `zio-maint-verify-issues` |
 | "did the release go out", "is X on Maven" | `zio-maint-verify-release` |
 | "release X" | tell them to type `/zio-maintainer:zio-maint-release <lib>`; you cannot start it yourself |
 | write or fix docs pages, Scaladoc | the `documentation` plugin's skills, if installed |

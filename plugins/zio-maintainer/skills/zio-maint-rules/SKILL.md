@@ -46,6 +46,8 @@ Security-like = resource leak, skipped finalizer or cleanup, hang, lost item, un
 3. Tell the maintainer at once, in this session. If a coordinating session assigned the work, send it one line starting `[URGENT] SECURITY` without details that are not needed.
 4. The maintainer decides whether it is critical (stays private, goes to a GitHub security advisory) or an ordinary bug.
 
+A public issue already reports it → confirming what the issue says is not a new finding. Anything beyond its text is.
+
 A bug that existed before the PR and that the PR neither adds nor worsens: PRIVATE section only; it does not change the verdict.
 
 ## 4. Statements carry a mark
@@ -72,6 +74,8 @@ Applies to every review, comment and issue.
 - Every point is Minor, or belongs to no changed line → post the summary alone, with the points as a short list in it. Do not force a point onto a nearby line.
 - One review per PR head commit. Never a second review on the same commit; never a comment on a draft PR unless asked.
 - Before posting: someone already said it → drop the point.
+- An `@word` outside code marks notifies whoever has that name (`@accessible`, `@tailrec`, a title you quote). Put it in backticks; mention a person only on purpose.
+- A text that lists many issues or pull requests adds a "mentioned" entry to each of them. Say so when you ask for the yes.
 
 ## 6. Repositories
 

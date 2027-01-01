@@ -69,11 +69,11 @@ One batch of issues in, one table of proposals out. The maintainer decides; appl
 - Age alone is not a reason to close. Neither is "no reply from the reporter" when a maintainer asked nothing.
 - `private`: tell the maintainer at once in the session, write nothing about it into the table beyond the row, draft no reply.
 - An ordinary issue with a security-like part (for example a conformance report that also lists a crash on outside input): the row covers the ordinary part only. Nothing of the other part goes into the reason; tell the maintainer in the session. The repository's own docs already describe it in public → say where; it still stays out of the table.
-- Triage is reading. A small scala-cli check against a published release is fine when it settles "does it still happen?"; no sbt, no build of a checkout. An item that needs more than a few minutes → `none`, reason "needs investigation".
+- Triage is reading. A small scala-cli check against a published release is fine when it settles "does it still happen?"; no sbt, no build of a checkout. An item that needs more than a few minutes → `none`, reason "needs a run"; name those items under the table and offer `zio-maint-verify-issues`.
 
 ## Applying (not part of this skill)
 
-Nothing is applied here. After the maintainer says yes to named rows, it is an L2 action per row batch (rules §1): show the exact commands and, for `needs-info`, `stale`, `duplicate` and `close`, the exact comment text (rules §5, last line `Written by an LLM`) before running anything. Closing issues in bulk is never the agent's.
+Nothing is applied here. After the maintainer says yes to named rows, it is an L2 action per row batch (rules §1): show the exact commands and, for `needs-info`, `stale`, `duplicate` and `close`, the exact comment text (rules §5, last line `Written by an LLM`) before running anything. Closing issues in bulk is never the agent's. A yes to labels covers labels only: draft no replies unless asked. Read the state again right before writing, and skip what closed meanwhile: only open issues get labels. Read the labels back afterwards.
 
 ## Must not
 

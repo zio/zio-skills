@@ -191,6 +191,7 @@ For maintainers of the [zio organization](https://github.com/zio). Start a sessi
 - **`zio-maint-ci`** — Wait for CI, then say for each failure whether the change caused it or it matches a known flaky check
 - **`zio-maint-merge-status`** — Merged, closed or open, and what the pull request waits for
 - **`zio-maint-triage`** — Triage open issues in batches: propose labels, duplicates, "needs information", "ask whether it still happens" and "can be closed", each with a reason; a script checks the proposals against the repository's labels; changes nothing on GitHub
+- **`zio-maint-verify-issues`** — Check open issues against a release: one program per issue that was really run, a control run on an older version for every "fixed", then a report of what is ready to fix, needs a decision, or can be closed; changes nothing on GitHub
 - **`zio-maint-release`** — Publish a library's draft release after a yes on the exact version, watch the run; started only by the maintainer
 - **`zio-maint-verify-release`** — Read-only check that a release reached GitHub, every Maven Central module, npm and zio.dev
 
